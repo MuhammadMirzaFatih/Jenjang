@@ -1,0 +1,38 @@
+# Lingkungan dan rahasia
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# Node.js / API
+api/node_modules/
+api/npm-debug.log*
+api/coverage/
+
+# Flutter / Dart / Frontend
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/coverage/
+frontend/ios/Pods/
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/app/debug/
+frontend/android/app/profile/
+frontend/android/app/release/
+*.g.dart
+*.freezed.dart

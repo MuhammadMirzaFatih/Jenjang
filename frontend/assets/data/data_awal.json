@@ -1,0 +1,229 @@
+{
+  "keterampilan": [
+    { "id": 1, "nama": "Riset pengguna", "kategori": "Desain", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 2, "nama": "Wireframe dan prototipe", "kategori": "Desain", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 3, "nama": "Desain antarmuka visual", "kategori": "Desain", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 4, "nama": "Pengujian kegunaan", "kategori": "Desain", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 5, "nama": "HTML dan CSS", "kategori": "Pemrograman", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 6, "nama": "JavaScript", "kategori": "Pemrograman", "jam_per_tingkat": 5, "aktif": true },
+    { "id": 7, "nama": "Framework web (React)", "kategori": "Pemrograman", "jam_per_tingkat": 5, "aktif": true },
+    { "id": 8, "nama": "Git dan GitHub", "kategori": "Pemrograman", "jam_per_tingkat": 3, "aktif": true },
+    { "id": 9, "nama": "API dan integrasi data", "kategori": "Pemrograman", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 10, "nama": "Dart dan Flutter", "kategori": "Pemrograman", "jam_per_tingkat": 5, "aktif": true },
+    { "id": 11, "nama": "Basis data dan SQL", "kategori": "Pemrograman", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 12, "nama": "Excel dan spreadsheet", "kategori": "Data", "jam_per_tingkat": 3, "aktif": true },
+    { "id": 13, "nama": "Python untuk data", "kategori": "Data", "jam_per_tingkat": 5, "aktif": true },
+    { "id": 14, "nama": "Statistik dasar", "kategori": "Data", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 15, "nama": "Visualisasi data", "kategori": "Data", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 16, "nama": "Dasar pemasaran digital", "kategori": "Pemasaran", "jam_per_tingkat": 3, "aktif": true },
+    { "id": 17, "nama": "Pembuatan konten", "kategori": "Pemasaran", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 18, "nama": "Analitik media sosial dan iklan", "kategori": "Pemasaran", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 19, "nama": "SEO", "kategori": "Pemasaran", "jam_per_tingkat": 4, "aktif": true },
+    { "id": 20, "nama": "Komunikasi dan presentasi", "kategori": "Umum", "jam_per_tingkat": 3, "aktif": true },
+    { "id": 21, "nama": "Penyusunan portofolio", "kategori": "Umum", "jam_per_tingkat": 3, "aktif": true }
+  ],
+  "karier": [
+    {
+      "id": 1,
+      "nama": "UI/UX Designer",
+      "deskripsi": "Merancang pengalaman dan antarmuka produk digital yang mudah digunakan, efektif, dan menarik secara visual.",
+      "aktif": true
+    },
+    {
+      "id": 2,
+      "nama": "Frontend Developer",
+      "deskripsi": "Membangun antarmuka aplikasi web interaktif dan responsif menggunakan teknologi web modern.",
+      "aktif": true
+    },
+    {
+      "id": 3,
+      "nama": "Data Analyst",
+      "deskripsi": "Mengolah, menganalisis, dan memvisualisasikan data untuk mendukung pengambilan keputusan bisnis.",
+      "aktif": true
+    },
+    {
+      "id": 4,
+      "nama": "Digital Marketer",
+      "deskripsi": "Merencanakan dan mengevaluasi kampanye pemasaran digital melalui konten, SEO, dan analitik iklan.",
+      "aktif": true
+    },
+    {
+      "id": 5,
+      "nama": "Mobile Developer (Flutter)",
+      "deskripsi": "Mengembangkan aplikasi mobile lintas platform Android dan iOS menggunakan kerangka kerja Flutter.",
+      "aktif": true
+    }
+  ],
+  "karier_keterampilan": [
+    { "id": 1, "karier_id": 1, "keterampilan_id": 1, "tingkat_dibutuhkan": 3, "bobot": 5 },
+    { "id": 2, "karier_id": 1, "keterampilan_id": 2, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 3, "karier_id": 1, "keterampilan_id": 3, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 4, "karier_id": 1, "keterampilan_id": 4, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 5, "karier_id": 1, "keterampilan_id": 5, "tingkat_dibutuhkan": 2, "bobot": 2 },
+    { "id": 6, "karier_id": 1, "keterampilan_id": 20, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 7, "karier_id": 1, "keterampilan_id": 21, "tingkat_dibutuhkan": 3, "bobot": 4 },
+
+    { "id": 8, "karier_id": 2, "keterampilan_id": 5, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 9, "karier_id": 2, "keterampilan_id": 6, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 10, "karier_id": 2, "keterampilan_id": 7, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 11, "karier_id": 2, "keterampilan_id": 8, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 12, "karier_id": 2, "keterampilan_id": 9, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 13, "karier_id": 2, "keterampilan_id": 3, "tingkat_dibutuhkan": 2, "bobot": 2 },
+    { "id": 14, "karier_id": 2, "keterampilan_id": 21, "tingkat_dibutuhkan": 3, "bobot": 3 },
+
+    { "id": 15, "karier_id": 3, "keterampilan_id": 12, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 16, "karier_id": 3, "keterampilan_id": 11, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 17, "karier_id": 3, "keterampilan_id": 13, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 18, "karier_id": 3, "keterampilan_id": 14, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 19, "karier_id": 3, "keterampilan_id": 15, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 20, "karier_id": 3, "keterampilan_id": 20, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 21, "karier_id": 3, "keterampilan_id": 21, "tingkat_dibutuhkan": 3, "bobot": 3 },
+
+    { "id": 22, "karier_id": 4, "keterampilan_id": 16, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 23, "karier_id": 4, "keterampilan_id": 17, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 24, "karier_id": 4, "keterampilan_id": 18, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 25, "karier_id": 4, "keterampilan_id": 19, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 26, "karier_id": 4, "keterampilan_id": 20, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 27, "karier_id": 4, "keterampilan_id": 21, "tingkat_dibutuhkan": 2, "bobot": 2 },
+
+    { "id": 28, "karier_id": 5, "keterampilan_id": 10, "tingkat_dibutuhkan": 4, "bobot": 5 },
+    { "id": 29, "karier_id": 5, "keterampilan_id": 9, "tingkat_dibutuhkan": 3, "bobot": 4 },
+    { "id": 30, "karier_id": 5, "keterampilan_id": 11, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 31, "karier_id": 5, "keterampilan_id": 8, "tingkat_dibutuhkan": 3, "bobot": 3 },
+    { "id": 32, "karier_id": 5, "keterampilan_id": 3, "tingkat_dibutuhkan": 2, "bobot": 3 },
+    { "id": 33, "karier_id": 5, "keterampilan_id": 21, "tingkat_dibutuhkan": 3, "bobot": 3 }
+  ],
+  "sumber_belajar": [
+    { "id": 1, "keterampilan_id": 1, "tingkat_target": 1, "judul": "Pengenalan Riset Pengguna (UX Research) - Nielsen Norman Group", "tipe": "artikel", "tautan": "https://www.nngroup.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 2, "keterampilan_id": 1, "tingkat_target": 2, "judul": "Dasar Wawancara dan Survei Pengguna - Interaction Design Foundation", "tipe": "artikel", "tautan": "https://www.interaction-design.org/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 3, "keterampilan_id": 1, "tingkat_target": 3, "judul": "Sintesis Riset dan Pembuatan Persona - Coursera UX Design", "tipe": "video", "tautan": "https://www.coursera.org/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 4, "keterampilan_id": 2, "tingkat_target": 1, "judul": "Pengenalan Wireframe dan Alur Pengguna - Figma Learn Design", "tipe": "artikel", "tautan": "https://www.figma.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 5, "keterampilan_id": 2, "tingkat_target": 2, "judul": "Membuat Wireframe Low-Fidelity di Figma - Figma Help Center", "tipe": "dokumentasi", "tautan": "https://help.figma.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 6, "keterampilan_id": 2, "tingkat_target": 3, "judul": "Prototipe Interaktif dan Komponen - Figma Help Center", "tipe": "latihan", "tautan": "https://help.figma.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 7, "keterampilan_id": 2, "tingkat_target": 4, "judul": "Sistem Desain dan Prototipe Lanjut - Figma Community", "tipe": "latihan", "tautan": "https://www.figma.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 8, "keterampilan_id": 3, "tingkat_target": 1, "judul": "Prinsip Dasar Tata Letak dan Tipografi - Material Design", "tipe": "dokumentasi", "tautan": "https://m3.material.io/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 9, "keterampilan_id": 3, "tingkat_target": 2, "judul": "Sistem Warna dan Kontras Aksesibilitas - Material Design", "tipe": "dokumentasi", "tautan": "https://m3.material.io/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 10, "keterampilan_id": 3, "tingkat_target": 3, "judul": "Desain Responsif dan Hierarki Visual - web.dev", "tipe": "artikel", "tautan": "https://web.dev/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 11, "keterampilan_id": 3, "tingkat_target": 4, "judul": "Membangun Design System Terstruktur - Material Design", "tipe": "dokumentasi", "tautan": "https://m3.material.io/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 12, "keterampilan_id": 4, "tingkat_target": 1, "judul": "Dasar Usability Testing - Nielsen Norman Group", "tipe": "artikel", "tautan": "https://www.nngroup.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 13, "keterampilan_id": 4, "tingkat_target": 2, "judul": "Menyusun Skenario Tugas Pengujian - Usability.gov / Digital.gov", "tipe": "dokumentasi", "tautan": "https://digital.gov/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 14, "keterampilan_id": 4, "tingkat_target": 3, "judul": "Evaluasi Heuristik dan Laporan Temuan UX - Nielsen Norman Group", "tipe": "artikel", "tautan": "https://www.nngroup.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 15, "keterampilan_id": 5, "tingkat_target": 1, "judul": "Dasar HTML Semantik - MDN Web Docs", "tipe": "dokumentasi", "tautan": "https://developer.mozilla.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 16, "keterampilan_id": 5, "tingkat_target": 2, "judul": "Dasar Styling CSS dan Box Model - MDN Web Docs", "tipe": "dokumentasi", "tautan": "https://developer.mozilla.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 17, "keterampilan_id": 5, "tingkat_target": 3, "judul": "Flexbox, Grid, dan Desain Responsif - web.dev", "tipe": "latihan", "tautan": "https://web.dev/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 18, "keterampilan_id": 5, "tingkat_target": 4, "judul": "Aksesibilitas Web dan Performa CSS - freeCodeCamp", "tipe": "latihan", "tautan": "https://www.freecodecamp.org/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 19, "keterampilan_id": 6, "tingkat_target": 1, "judul": "Sintaks Dasar dan Tipe Data JavaScript - MDN Web Docs", "tipe": "dokumentasi", "tautan": "https://developer.mozilla.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 20, "keterampilan_id": 6, "tingkat_target": 2, "judul": "Fungsi, Array, Objek, dan Manipulasi DOM - javascript.info", "tipe": "artikel", "tautan": "https://javascript.info/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 21, "keterampilan_id": 6, "tingkat_target": 3, "judul": "JavaScript Asinkron (Promise & Async/Await) - javascript.info", "tipe": "artikel", "tautan": "https://javascript.info/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 22, "keterampilan_id": 6, "tingkat_target": 4, "judul": "Pola Desain dan Algoritma JavaScript - freeCodeCamp", "tipe": "latihan", "tautan": "https://www.freecodecamp.org/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 23, "keterampilan_id": 7, "tingkat_target": 1, "judul": "Mulai Cepat Komponen dan JSX - Dokumentasi Resmi React", "tipe": "dokumentasi", "tautan": "https://react.dev/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 24, "keterampilan_id": 7, "tingkat_target": 2, "judul": "Mengelola State dan Interaktivitas - Dokumentasi Resmi React", "tipe": "dokumentasi", "tautan": "https://react.dev/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 25, "keterampilan_id": 7, "tingkat_target": 3, "judul": "Custom Hooks, Routing, dan Optimasi React - Dokumentasi Resmi React", "tipe": "dokumentasi", "tautan": "https://react.dev/", "perlu_diverifikasi": false, "aktif": true },
+
+    { "id": 26, "keterampilan_id": 8, "tingkat_target": 1, "judul": "Dasar Repositori, Commit, dan Branch - Dokumentasi Git", "tipe": "dokumentasi", "tautan": "https://git-scm.com/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 27, "keterampilan_id": 8, "tingkat_target": 2, "judul": "Kolaborasi dengan Pull Request di GitHub - GitHub Docs", "tipe": "dokumentasi", "tautan": "https://docs.github.com/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 28, "keterampilan_id": 8, "tingkat_target": 3, "judul": "Menangani Konflik Merge dan Alur Kerja Tim - GitHub Skills", "tipe": "latihan", "tautan": "https://skills.github.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 29, "keterampilan_id": 9, "tingkat_target": 1, "judul": "Mengenal HTTP, REST, dan JSON - MDN Web Docs", "tipe": "dokumentasi", "tautan": "https://developer.mozilla.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 30, "keterampilan_id": 9, "tingkat_target": 2, "judul": "Mengambil Data API dengan Fetch dan Penanganan Galat - MDN Web Docs", "tipe": "dokumentasi", "tautan": "https://developer.mozilla.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 31, "keterampilan_id": 9, "tingkat_target": 3, "judul": "Autentikasi Token dan Integrasi API Produksi - roadmap.sh", "tipe": "artikel", "tautan": "https://roadmap.sh/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 32, "keterampilan_id": 10, "tingkat_target": 1, "judul": "Dasar Bahasa Dart dan Null Safety - Dokumentasi Dart", "tipe": "dokumentasi", "tautan": "https://dart.dev/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 33, "keterampilan_id": 10, "tingkat_target": 2, "judul": "Pengenalan Widget dan Tata Letak Flutter - Dokumentasi Flutter", "tipe": "dokumentasi", "tautan": "https://docs.flutter.dev/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 34, "keterampilan_id": 10, "tingkat_target": 3, "judul": "Navigasi, State Management, dan HTTP di Flutter - Dokumentasi Flutter", "tipe": "dokumentasi", "tautan": "https://docs.flutter.dev/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 35, "keterampilan_id": 10, "tingkat_target": 4, "judul": "Arsitektur Bersih dan Pengujian Aplikasi Flutter - Dokumentasi Flutter", "tipe": "dokumentasi", "tautan": "https://docs.flutter.dev/", "perlu_diverifikasi": false, "aktif": true },
+
+    { "id": 36, "keterampilan_id": 11, "tingkat_target": 1, "judul": "Konsep Basis Data Relasional dan Kueri SELECT - W3Schools SQL", "tipe": "latihan", "tautan": "https://www.w3schools.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 37, "keterampilan_id": 11, "tingkat_target": 2, "judul": "Filter, Agregasi, dan Pengurutan SQL - SQLBolt", "tipe": "latihan", "tautan": "https://sqlbolt.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 38, "keterampilan_id": 11, "tingkat_target": 3, "judul": "Relasi Tabel, JOIN, dan Subquery - Dokumentasi MySQL", "tipe": "dokumentasi", "tautan": "https://dev.mysql.com/doc/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 39, "keterampilan_id": 11, "tingkat_target": 4, "judul": "Desain Skema, Indeks, dan Optimasi Kueri - Dokumentasi MySQL", "tipe": "dokumentasi", "tautan": "https://dev.mysql.com/doc/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 40, "keterampilan_id": 12, "tingkat_target": 1, "judul": "Dasar Lembar Kerja dan Rumus Dasar - Bantuan Microsoft Excel", "tipe": "dokumentasi", "tautan": "https://support.microsoft.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 41, "keterampilan_id": 12, "tingkat_target": 2, "judul": "Fungsi Logika, Pencarian (VLOOKUP/XLOOKUP), dan Pembersihan Data - ExcelJet", "tipe": "artikel", "tautan": "https://exceljet.net/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 42, "keterampilan_id": 12, "tingkat_target": 3, "judul": "PivotTable dan Ringkasan Data Interaktif - Bantuan Microsoft Excel", "tipe": "latihan", "tautan": "https://support.microsoft.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 43, "keterampilan_id": 13, "tingkat_target": 1, "judul": "Dasar Pemrograman Python - Dokumentasi Resmi Python", "tipe": "dokumentasi", "tautan": "https://docs.python.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 44, "keterampilan_id": 13, "tingkat_target": 2, "judul": "Manipulasi Data dengan Pandas - Kaggle Learn", "tipe": "latihan", "tautan": "https://www.kaggle.com/learn", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 45, "keterampilan_id": 13, "tingkat_target": 3, "judul": "Pembersihan dan Analisis Data Eksploratif dengan Python - Dokumentasi Pandas", "tipe": "dokumentasi", "tautan": "https://pandas.pydata.org/", "perlu_diverifikasi": false, "aktif": true },
+
+    { "id": 46, "keterampilan_id": 14, "tingkat_target": 1, "judul": "Statistika Deskriptif: Rata-rata, Median, dan Sebaran - Khan Academy", "tipe": "video", "tautan": "https://www.khanacademy.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 47, "keterampilan_id": 14, "tingkat_target": 2, "judul": "Probabilitas dan Distribusi Data - Khan Academy", "tipe": "video", "tautan": "https://www.khanacademy.org/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 48, "keterampilan_id": 14, "tingkat_target": 3, "judul": "Uji Hipotesis dan Korelasi untuk Analisis Data - Khan Academy", "tipe": "latihan", "tautan": "https://www.khanacademy.org/", "perlu_diverifikasi": false, "aktif": true },
+
+    { "id": 49, "keterampilan_id": 15, "tingkat_target": 1, "judul": "Memilih Jenis Grafik yang Tepat - Data Viz Catalogue", "tipe": "artikel", "tautan": "https://datavizcatalogue.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 50, "keterampilan_id": 15, "tingkat_target": 2, "judul": "Membuat Grafik dengan Matplotlib/Seaborn - Kaggle Learn", "tipe": "latihan", "tautan": "https://www.kaggle.com/learn", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 51, "keterampilan_id": 15, "tingkat_target": 3, "judul": "Merancang Dasbor Analitik di Looker Studio - Google Looker Studio", "tipe": "dokumentasi", "tautan": "https://lookerstudio.google.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 52, "keterampilan_id": 15, "tingkat_target": 4, "judul": "Bercerita dengan Data (Data Storytelling) - Coursera", "tipe": "video", "tautan": "https://www.coursera.org/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 53, "keterampilan_id": 16, "tingkat_target": 1, "judul": "Dasar-Dasar Pemasaran Digital - Google Skillshop", "tipe": "video", "tautan": "https://skillshop.withgoogle.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 54, "keterampilan_id": 16, "tingkat_target": 2, "judul": "Corong Pemasaran (Marketing Funnel) dan Persona Pelanggan - HubSpot Academy", "tipe": "artikel", "tautan": "https://academy.hubspot.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 55, "keterampilan_id": 16, "tingkat_target": 3, "judul": "Strategi Kampanye Multi-Kanal - HubSpot Academy", "tipe": "video", "tautan": "https://academy.hubspot.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 56, "keterampilan_id": 16, "tingkat_target": 4, "judul": "Perencanaan Anggaran dan ROI Pemasaran Digital - Google Skillshop", "tipe": "latihan", "tautan": "https://skillshop.withgoogle.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 57, "keterampilan_id": 17, "tingkat_target": 1, "judul": "Dasar Content Marketing dan Copywriting - HubSpot Academy", "tipe": "artikel", "tautan": "https://academy.hubspot.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 58, "keterampilan_id": 17, "tingkat_target": 2, "judul": "Menyusun Kalender Editorial dan Format Konten - HubSpot Academy", "tipe": "latihan", "tautan": "https://academy.hubspot.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 59, "keterampilan_id": 17, "tingkat_target": 3, "judul": "Desain Visual Konten Sosial Media - Canva Design School", "tipe": "video", "tautan": "https://www.canva.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 60, "keterampilan_id": 17, "tingkat_target": 4, "judul": "Distribusi Konten dan Optimasi Konversi - HubSpot Academy", "tipe": "artikel", "tautan": "https://academy.hubspot.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 61, "keterampilan_id": 18, "tingkat_target": 1, "judul": "Pengenalan Google Analytics - Google Skillshop", "tipe": "video", "tautan": "https://skillshop.withgoogle.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 62, "keterampilan_id": 18, "tingkat_target": 2, "judul": "Membaca Metrik Iklan dan Keterlibatan Media Sosial - Meta Blueprint", "tipe": "artikel", "tautan": "https://www.facebook.com/business/learn", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 63, "keterampilan_id": 18, "tingkat_target": 3, "judul": "Pengujian A/B dan Optimasi Kampanye Iklan - Google Skillshop", "tipe": "latihan", "tautan": "https://skillshop.withgoogle.com/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 64, "keterampilan_id": 19, "tingkat_target": 1, "judul": "Panduan Pemula SEO - Google Search Central", "tipe": "dokumentasi", "tautan": "https://developers.google.com/search/docs", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 65, "keterampilan_id": 19, "tingkat_target": 2, "judul": "Riset Kata Kunci dan SEO On-Page - Moz Learn SEO", "tipe": "artikel", "tautan": "https://moz.com/learn/seo", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 66, "keterampilan_id": 19, "tingkat_target": 3, "judul": "SEO Teknis dan Pemantauan di Search Console - Google Search Central", "tipe": "dokumentasi", "tautan": "https://developers.google.com/search/docs", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 67, "keterampilan_id": 20, "tingkat_target": 1, "judul": "Dasar Komunikasi Efektif di Tempat Kerja - Coursera", "tipe": "video", "tautan": "https://www.coursera.org/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 68, "keterampilan_id": 20, "tingkat_target": 2, "judul": "Menyusun Struktur Presentasi yang Jelas - TED Tips", "tipe": "artikel", "tautan": "https://www.ted.com/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 69, "keterampilan_id": 20, "tingkat_target": 3, "judul": "Presentasi Proyek ke Pemangku Kepentingan - Coursera", "tipe": "video", "tautan": "https://www.coursera.org/", "perlu_diverifikasi": true, "aktif": true },
+
+    { "id": 70, "keterampilan_id": 21, "tingkat_target": 1, "judul": "Menentukan Proyek dan Studi Kasus Awal - freeCodeCamp", "tipe": "artikel", "tautan": "https://www.freecodecamp.org/", "perlu_diverifikasi": true, "aktif": true },
+    { "id": 71, "keterampilan_id": 21, "tingkat_target": 2, "judul": "Menulis Studi Kasus dan Dokumentasi README di GitHub - GitHub Docs", "tipe": "dokumentasi", "tautan": "https://docs.github.com/", "perlu_diverifikasi": false, "aktif": true },
+    { "id": 72, "keterampilan_id": 21, "tingkat_target": 3, "judul": "Menyajikan Portofolio Siap Rekrutmen - roadmap.sh", "tipe": "artikel", "tautan": "https://roadmap.sh/", "perlu_diverifikasi": true, "aktif": true }
+  ],
+  "pengguna": [
+    {
+      "id": 1,
+      "nama": "Admin Jenjang",
+      "email": "admin@jenjang.test",
+      "kata_sandi": "Admin12345",
+      "peran": "admin"
+    },
+    {
+      "id": 2,
+      "nama": "Budi Santoso",
+      "email": "pengguna@jenjang.test",
+      "kata_sandi": "Pengguna12345",
+      "peran": "pengguna"
+    },
+    {
+      "id": 3,
+      "nama": "Siti Aminah",
+      "email": "baru@jenjang.test",
+      "kata_sandi": "Pengguna12345",
+      "peran": "pengguna"
+    }
+  ],
+  "target_karier_awal": [
+    {
+      "pengguna_id": 2,
+      "karier_id": 1,
+      "waktu_belajar_per_minggu": 10
+    }
+  ],
+  "penilaian_awal": [
+    { "pengguna_id": 2, "keterampilan_id": 1, "tingkat": 1 },
+    { "pengguna_id": 2, "keterampilan_id": 2, "tingkat": 2 },
+    { "pengguna_id": 2, "keterampilan_id": 3, "tingkat": 3 },
+    { "pengguna_id": 2, "keterampilan_id": 4, "tingkat": 0 },
+    { "pengguna_id": 2, "keterampilan_id": 5, "tingkat": 2 },
+    { "pengguna_id": 2, "keterampilan_id": 20, "tingkat": 3 },
+    { "pengguna_id": 2, "keterampilan_id": 21, "tingkat": 1 }
+  ]
+}
