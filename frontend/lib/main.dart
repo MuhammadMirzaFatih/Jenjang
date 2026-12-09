@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'providers/akun_provider.dart';
 import 'providers/karier_provider.dart';
 import 'providers/penilaian_provider.dart';
+import 'providers/roadmap_provider.dart';
 import 'providers/tema_provider.dart';
 import 'services/penyedia_layanan.dart';
 
@@ -70,6 +71,9 @@ class _JenjangAppState extends State<JenjangApp> {
         ),
         ChangeNotifierProvider<PenilaianProvider>(
           create: (_) => PenilaianProvider(widget.penyediaLayanan),
+        ),
+        ChangeNotifierProvider<RoadmapProvider>(
+          create: (_) => RoadmapProvider(widget.penyediaLayanan),
         ),
       ],
       child: Consumer<TemaProvider>(

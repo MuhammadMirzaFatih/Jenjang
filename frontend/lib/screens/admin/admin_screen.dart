@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/akun_provider.dart';
 import '../../providers/karier_provider.dart';
 import '../../providers/penilaian_provider.dart';
+import '../../providers/roadmap_provider.dart';
 import '../../providers/tema_provider.dart';
 import '../../widgets/kartu_kerangka.dart';
 import '../../widgets/logo_jenjang.dart';
@@ -53,6 +54,7 @@ class AdminScreen extends StatelessWidget {
             onPressed: () async {
               context.read<KarierProvider>().bersihkan();
               context.read<PenilaianProvider>().bersihkan();
+              context.read<RoadmapProvider>().bersihkan();
               await akunProvider.keluar();
               if (context.mounted) {
                 context.go('/masuk');

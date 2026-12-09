@@ -1,8 +1,10 @@
 import '../../core/constants/tingkat_kemampuan.dart';
 import '../../models/karier.dart';
 import '../../models/penilaian.dart';
+import '../../models/riwayat_kesiapan.dart';
 import '../contracts/layanan_pengecualian.dart';
 import '../contracts/layanan_penilaian.dart';
+import 'hitung_kesenjangan_tiruan.dart';
 import 'penyimpanan_tiruan.dart';
 
 /// Implementasi tiruan untuk penilaian keterampilan dan waktu belajar mingguan.
@@ -85,5 +87,32 @@ class LayananPenilaianTiruan implements LayananPenilaian {
       karier: target.karier,
       waktuBelajarPerMinggu: waktuBelajarPerMinggu,
     );
+
+    // Catat riwayat kesiapan setiap kali penilaian disimpan (5.6 PRD).
+    final pemetaan = _penyimpanan.daftarPemetaan
+        .where((p) => p.karierId == target.karierId)
+        .toList();
+    final karier = _penyimpanan.daftarKarier.firstWhere(
+      (k) => k.id == target.karierId,
+    );
+    final tingkatAwal = <int, int>{
+      for (final entry in peta.entries) entry.key: entry.value.tingkat,
+    };
+    final analisis = HitungKesenjanganTiruan.hitungAnalisis(
+      karierId: karier.id,
+      namaKarier: karier.nama,
+      pemetaan: pemetaan,
+      tingkatAwalPerKeterampilan: tingkatAwal,
+    );
+    _penyimpanan.riwayatPengguna.putIfAbsent(penggunaId, () => []).add(
+          RiwayatKesiapan(
+            id: _penyimpanan.buatIdBaru(),
+            penggunaId: penggunaId,
+            karierId: karier.id,
+            namaKarier: karier.nama,
+            kesiapanPersen: analisis.kesiapanPersen,
+            waktuCatat: DateTime.now(),
+          ),
+        );
   }
 }

@@ -6,6 +6,7 @@ import '../../core/constants/tingkat_kemampuan.dart';
 import '../../models/karier.dart';
 import '../../providers/karier_provider.dart';
 import '../../providers/penilaian_provider.dart';
+import '../../providers/roadmap_provider.dart';
 import '../../widgets/kotak_pesan.dart';
 import '../../widgets/penanda_status.dart';
 
@@ -92,6 +93,8 @@ class _PenilaianScreenState extends State<PenilaianScreen> {
         _tampilkanPeringatanBelumLengkap = false;
       });
       await karierProvider.muatData();
+      if (!mounted) return;
+      await context.read<RoadmapProvider>().muatRoadmap();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

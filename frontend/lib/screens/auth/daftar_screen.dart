@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/akun_provider.dart';
 import '../../providers/karier_provider.dart';
 import '../../providers/penilaian_provider.dart';
+import '../../providers/roadmap_provider.dart';
 import '../../providers/tema_provider.dart';
 import '../../widgets/kotak_pesan.dart';
 import '../../widgets/logo_jenjang.dart';
@@ -41,6 +42,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
     final akunProvider = context.read<AkunProvider>();
     final karierProvider = context.read<KarierProvider>();
     final penilaianProvider = context.read<PenilaianProvider>();
+    final roadmapProvider = context.read<RoadmapProvider>();
 
     final berhasil = await akunProvider.daftar(
       nama: _namaController.text,
@@ -51,6 +53,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
     if (!mounted || !berhasil) return;
     karierProvider.bersihkan();
     penilaianProvider.bersihkan();
+    roadmapProvider.bersihkan();
   }
 
   @override

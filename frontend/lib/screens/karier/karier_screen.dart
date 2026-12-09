@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/constants/tingkat_kemampuan.dart';
 import '../../models/karier.dart';
 import '../../providers/karier_provider.dart';
+import '../../providers/penilaian_provider.dart';
+import '../../providers/roadmap_provider.dart';
 import '../../widgets/kotak_pesan.dart';
 import '../../widgets/penanda_status.dart';
 
@@ -60,6 +62,9 @@ class _KarierScreenState extends State<KarierScreen> {
     final berhasil = await provider.pilihTarget(karier.id);
     if (!context.mounted) return;
     if (berhasil) {
+      context.read<PenilaianProvider>().bersihkan();
+      await context.read<RoadmapProvider>().muatRoadmap();
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Target karier "${karier.nama}" berhasil dipilih.'),

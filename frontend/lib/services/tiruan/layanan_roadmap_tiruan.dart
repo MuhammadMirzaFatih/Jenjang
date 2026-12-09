@@ -3,10 +3,10 @@ import '../../models/riwayat_kesiapan.dart';
 import '../../models/roadmap.dart';
 import '../contracts/layanan_pengecualian.dart';
 import '../contracts/layanan_roadmap.dart';
+import 'hitung_kesenjangan_tiruan.dart';
 import 'penyimpanan_tiruan.dart';
 
-/// Kerangka layanan tiruan untuk analisis kesenjangan dan roadmap mingguan.
-/// Logika perhitungan lengkap bagian 5 PRD dan uji unitnya akan dilengkapi di Tahap F2.
+/// Implementasi tiruan untuk analisis kesenjangan dan roadmap mingguan.
 class LayananRoadmapTiruan implements LayananRoadmap {
   final PenyimpananTiruan _penyimpanan;
 
@@ -18,21 +18,54 @@ class LayananRoadmapTiruan implements LayananRoadmap {
     if (penggunaId == null) {
       throw const LayananPengecualian('Silakan masuk terlebih dahulu.');
     }
+
     final target = _penyimpanan.targetKarierPengguna[penggunaId];
     if (target == null) {
       throw const LayananPengecualian('Pilih target karier terlebih dahulu.');
     }
+
     final karier = _penyimpanan.daftarKarier.firstWhere(
       (k) => k.id == target.karierId,
+      orElse: () => throw const LayananPengecualian('Karier tidak ditemukan.'),
     );
-    return HasilAnalisisKesenjangan(
+
+    final pemetaan = _penyimpanan.daftarPemetaan
+        .where((p) => p.karierId == karier.id)
+        .toList();
+
+    final penilaianMap = _penyimpanan.penilaianPengguna[penggunaId] ?? {};
+    final keterampilanWajib = pemetaan.map((p) => p.keterampilanId).toSet();
+    if (!penilaianMap.keys.toSet().containsAll(keterampilanWajib) ||
+        target.waktuBelajarPerMinggu == null) {
+      throw const LayananPengecualian(
+        'Semua keterampilan pada target karier wajib dinilai terlebih dahulu sebelum melihat analisis.',
+      );
+    }
+
+    final tingkatAwal = <int, int>{
+      for (final entry in penilaianMap.entries) entry.key: entry.value.tingkat,
+    };
+
+    // Hitung tingkat tertinggi dari tugas yang sudah selesai pada roadmap aktif.
+    final tingkatSelesai = <int, int>{};
+    final roadmapAktif = await ambilRoadmapAktif();
+    if (roadmapAktif != null && roadmapAktif.karierId == karier.id) {
+      for (final tugas in roadmapAktif.daftarTugas) {
+        if (tugas.selesai) {
+          final sebelumnya = tingkatSelesai[tugas.keterampilanId] ?? 0;
+          if (tugas.tingkatTarget > sebelumnya) {
+            tingkatSelesai[tugas.keterampilanId] = tugas.tingkatTarget;
+          }
+        }
+      }
+    }
+
+    return HitungKesenjanganTiruan.hitungAnalisis(
       karierId: karier.id,
       namaKarier: karier.nama,
-      kesiapanPersen: 0,
-      totalKesenjangan: 0,
-      totalMaksimum: 0,
-      prioritasBelajar: const [],
-      sudahTerpenuhi: const [],
+      pemetaan: pemetaan,
+      tingkatAwalPerKeterampilan: tingkatAwal,
+      tingkatSelesaiTertinggiPerKeterampilan: tingkatSelesai,
     );
   }
 
@@ -52,19 +85,64 @@ class LayananRoadmapTiruan implements LayananRoadmap {
     final penggunaId = _penyimpanan.penggunaAktifId;
     if (penggunaId == null) return [];
     final daftar = _penyimpanan.roadmapPengguna[penggunaId] ?? [];
-    return daftar.where((r) => r.status == StatusRoadmap.arsip).toList();
+    return daftar
+        .where((r) => r.status == StatusRoadmap.arsip)
+        .toList()
+        .reversed
+        .toList();
   }
 
   @override
   Future<Roadmap> buatRoadmap() async {
-    throw const LayananPengecualian(
-      'Pembuatan roadmap mingguan akan tersedia pada tahap F2.',
-    );
+    return _buatRoadmapInternal();
   }
 
   @override
   Future<Roadmap> buatUlangRoadmap() async {
-    return buatRoadmap();
+    return _buatRoadmapInternal();
+  }
+
+  Future<Roadmap> _buatRoadmapInternal() async {
+    final penggunaId = _penyimpanan.penggunaAktifId;
+    if (penggunaId == null) {
+      throw const LayananPengecualian('Silakan masuk terlebih dahulu.');
+    }
+
+    final target = _penyimpanan.targetKarierPengguna[penggunaId];
+    if (target == null) {
+      throw const LayananPengecualian('Pilih target karier terlebih dahulu.');
+    }
+
+    final waktuBelajar = target.waktuBelajarPerMinggu;
+    if (waktuBelajar == null) {
+      throw const LayananPengecualian(
+        'Isi waktu belajar per minggu pada halaman penilaian terlebih dahulu.',
+      );
+    }
+
+    final analisis = await ambilAnalisisKesenjangan();
+
+    final roadmapBaru = HitungKesenjanganTiruan.susunRoadmap(
+      roadmapId: _penyimpanan.buatIdBaru(),
+      penggunaId: penggunaId,
+      analisis: analisis,
+      waktuBelajarPerMinggu: waktuBelajar,
+      semuaSumberBelajar: _penyimpanan.daftarSumberBelajar,
+      buatIdTugas: _penyimpanan.buatIdBaru,
+    );
+
+    // Arsipkan roadmap aktif sebelumnya agar hanya ada satu roadmap aktif.
+    final daftar = _penyimpanan.roadmapPengguna.putIfAbsent(
+      penggunaId,
+      () => [],
+    );
+    for (var i = 0; i < daftar.length; i++) {
+      if (daftar[i].status == StatusRoadmap.aktif) {
+        daftar[i] = daftar[i].salinDengan(status: StatusRoadmap.arsip);
+      }
+    }
+    daftar.add(roadmapBaru);
+    return roadmapBaru;
   }
 
   @override

@@ -242,4 +242,72 @@ void main() {
 
     expect(find.text('Halo, Rina Putri'), findsOneWidget);
   });
+
+  testWidgets('Halaman Analisis dan Roadmap mingguan Pengguna A sesuai contoh 5.7', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final penyediaLayanan = PenyediaLayanan.inisialisasiDariJson(isiJsonAwal);
+    final temaProvider = TemaProvider();
+    await temaProvider.muatPreferensi();
+
+    await tester.pumpWidget(
+      JenjangApp(
+        penyediaLayanan: penyediaLayanan,
+        temaProvider: temaProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Masuk sebagai Pengguna A.
+    await tester.ensureVisible(find.text('Pengguna A'));
+    await tester.tap(find.text('Pengguna A'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+
+    // Buka tab Analisis.
+    await tester.tap(find.text('Analisis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Analisis Kesenjangan'), findsWidgets);
+    expect(find.text('51%'), findsOneWidget);
+    expect(find.text('45 / 92'), findsOneWidget);
+    expect(find.text('Pengujian kegunaan'), findsOneWidget);
+
+    // Pindah ke tab Roadmap lewat tombol Susun Roadmap.
+    await tester.tap(find.text('Susun Roadmap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Siap Menyusun Roadmap UI/UX Designer'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Buat roadmap'));
+    await tester.tap(find.text('Buat roadmap'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('10 tugas'), findsOneWidget);
+    expect(find.text('38 jam total'), findsOneWidget);
+    expect(find.text('5 minggu'), findsOneWidget);
+    expect(find.text('Minggu 1'), findsOneWidget);
+
+    // Uji tombol Buat ulang dengan dialog konfirmasi.
+    await tester.ensureVisible(find.text('Buat ulang'));
+    await tester.tap(find.text('Buat ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buat ulang roadmap?'), findsOneWidget);
+
+    await tester.tap(find.text('Ya, buat ulang'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Arsip Roadmap (1)'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Arsip Roadmap (1)'), findsOneWidget);
+  });
 }

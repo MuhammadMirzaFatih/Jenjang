@@ -9,6 +9,7 @@ import '../../models/pengguna.dart';
 import '../../models/riwayat_kesiapan.dart';
 import '../../models/roadmap.dart';
 import '../../models/sumber_belajar.dart';
+import 'hitung_kesenjangan_tiruan.dart';
 
 /// Catatan pengguna internal di memori (menyimpan kata sandi untuk validasi tiruan).
 class AkunTiruan {
@@ -132,6 +133,36 @@ class PenyimpananTiruan {
       final penilaian = PenilaianKeterampilan.dariJson(map);
       penilaianPengguna.putIfAbsent(penggunaId, () => {});
       penilaianPengguna[penggunaId]![penilaian.keterampilanId] = penilaian;
+    }
+
+    // Catat titik riwayat awal bagi akun contoh yang sudah memiliki penilaian awal.
+    for (final entry in targetKarierPengguna.entries) {
+      final penggunaId = entry.key;
+      final target = entry.value;
+      final nilaiMap = penilaianPengguna[penggunaId];
+      if (nilaiMap == null || nilaiMap.isEmpty) continue;
+      final pemetaan =
+          daftarPemetaan.where((p) => p.karierId == target.karierId).toList();
+      final karier = daftarKarier.firstWhere((k) => k.id == target.karierId);
+      final tingkatAwal = <int, int>{
+        for (final p in nilaiMap.entries) p.key: p.value.tingkat,
+      };
+      final analisis = HitungKesenjanganTiruan.hitungAnalisis(
+        karierId: karier.id,
+        namaKarier: karier.nama,
+        pemetaan: pemetaan,
+        tingkatAwalPerKeterampilan: tingkatAwal,
+      );
+      riwayatPengguna.putIfAbsent(penggunaId, () => []).add(
+            RiwayatKesiapan(
+              id: buatIdBaru(),
+              penggunaId: penggunaId,
+              karierId: karier.id,
+              namaKarier: karier.nama,
+              kesiapanPersen: analisis.kesiapanPersen,
+              waktuCatat: DateTime.now(),
+            ),
+          );
     }
   }
 }
