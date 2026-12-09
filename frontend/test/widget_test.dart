@@ -22,7 +22,6 @@ void main() {
     expect(penyimpanan.daftarKarier.length, 5);
     expect(penyimpanan.daftarAkun.length, 3);
 
-    // Pastikan total_maksimum tiap karier sesuai bagian 6.2 PRD.
     final ekspektasiMaksimum = <String, int>{
       'UI/UX Designer': 92,
       'Frontend Developer': 83,
@@ -42,8 +41,6 @@ void main() {
       expect(totalMaks, ekspektasiMaksimum[karier.nama]);
     }
 
-    // Pastikan setiap keterampilan memiliki sumber belajar dari tingkat 1
-    // sampai tingkat tertinggi yang dibutuhkan oleh karier mana pun.
     for (final keterampilan in penyimpanan.daftarKeterampilan) {
       final tingkatDibutuhkan = penyimpanan.daftarPemetaan
           .where((p) => p.keterampilanId == keterampilan.id)
@@ -68,7 +65,7 @@ void main() {
     }
   });
 
-  testWidgets('Kerangka aplikasi menampilkan Jenjang dan navigasi dasar', (
+  testWidgets('Alur masuk pengguna, pilih karier, penilaian, dan keluar', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -84,18 +81,165 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Jenjang'), findsWidgets);
+    // Tombol pratinjau F0 sudah tidak ada.
+    expect(find.text('Pratinjau Halaman Pengguna'), findsNothing);
     expect(find.text('Masuk ke Jenjang'), findsOneWidget);
 
-    await tester.tap(find.text('Pratinjau Halaman Pengguna'));
+    // Uji masuk gagal dengan kata sandi salah.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'pengguna@jenjang.test',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Kata sandi'),
+      'Salah12345',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email atau kata sandi salah.'), findsOneWidget);
+
+    // Masuk dengan Pengguna A (pengguna@jenjang.test).
+    await tester.ensureVisible(find.text('Pengguna A'));
+    await tester.tap(find.text('Pengguna A'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Beranda'), findsWidgets);
+    expect(find.text('Halo, Budi Santoso'), findsOneWidget);
 
+    // Buka halaman Karier (harus menampilkan 5 karier dan target UI/UX Designer aktif).
+    await tester.tap(find.text('Karier'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih Target Karier'), findsOneWidget);
+    expect(find.text('UI/UX Designer'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Frontend Developer'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Frontend Developer'), findsOneWidget);
+
+    // Buka halaman Penilaian untuk target aktif.
+    await tester.scrollUntilVisible(
+      find.text('Pilih Target Karier'),
+      -250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Nilai Keterampilan'));
+    await tester.tap(find.text('Nilai Keterampilan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Target Karier: UI/UX Designer'), findsOneWidget);
+    expect(find.text('7 dari 7 keterampilan dinilai'), findsOneWidget);
+
+    // Simpan penilaian.
+    final tombolSimpan = find.text('Simpan Penilaian');
+    await tester.scrollUntilVisible(
+      tombolSimpan,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(tombolSimpan);
+    await tester.tap(tombolSimpan);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Penilaian keterampilan dan waktu belajar berhasil disimpan.'),
+      findsOneWidget,
+    );
+
+    // Buka Profil, pastikan label Mode data tiruan ada, lalu Keluar.
     await tester.tap(find.byTooltip('Profil dan pengaturan'));
     await tester.pumpAndSettle();
-
+    expect(find.text('Budi Santoso'), findsOneWidget);
     expect(find.text('Mode data tiruan'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Keluar'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Keluar'));
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk ke Jenjang'), findsOneWidget);
+  });
+
+  testWidgets('Akun admin diarahkan ke Panel Admin dan daftar akun baru bekerja', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final penyediaLayanan = PenyediaLayanan.inisialisasiDariJson(isiJsonAwal);
+    final temaProvider = TemaProvider();
+    await temaProvider.muatPreferensi();
+
+    await tester.pumpWidget(
+      JenjangApp(
+        penyediaLayanan: penyediaLayanan,
+        temaProvider: temaProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Masuk sebagai admin.
+    await tester.ensureVisible(find.text('Admin'));
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Panel Admin (Admin Jenjang)'), findsOneWidget);
+
+    // Keluar dan uji daftar akun baru.
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Keluar'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Keluar'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Belum punya akun? Daftar di sini'));
+    await tester.tap(find.text('Belum punya akun? Daftar di sini'));
+    await tester.pumpAndSettle();
+    expect(find.text('Daftar Akun Baru'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nama lengkap'),
+      'Rina Putri',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'rina@jenjang.test',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Kata sandi'),
+      'Rahasia123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Konfirmasi kata sandi'),
+      'Rahasia123',
+    );
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Daftar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Daftar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Halo, Rina Putri'), findsOneWidget);
   });
 }

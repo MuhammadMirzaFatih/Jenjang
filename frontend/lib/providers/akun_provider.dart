@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/pengguna.dart';
+import '../services/contracts/layanan_pengecualian.dart';
 import '../services/penyedia_layanan.dart';
 
-/// Mengelola sesi akun aktif dan status mode layanan (tiruan/API).
+/// Mengelola sesi akun aktif, masuk, daftar, keluar, dan status mode layanan.
 class AkunProvider extends ChangeNotifier {
   final PenyediaLayanan _layanan;
 
@@ -20,6 +21,12 @@ class AkunProvider extends ChangeNotifier {
   bool get sedangMemuat => _sedangMemuat;
   String? get pesanGalat => _pesanGalat;
 
+  void bersihkanGalat() {
+    if (_pesanGalat == null) return;
+    _pesanGalat = null;
+    notifyListeners();
+  }
+
   Future<void> periksaSesi() async {
     _sedangMemuat = true;
     _pesanGalat = null;
@@ -34,9 +41,64 @@ class AkunProvider extends ChangeNotifier {
     }
   }
 
+  /// Masuk dengan email dan kata sandi. Mengembalikan true jika berhasil.
+  Future<bool> masuk({
+    required String email,
+    required String kataSandi,
+  }) async {
+    _sedangMemuat = true;
+    _pesanGalat = null;
+    notifyListeners();
+    try {
+      _penggunaAktif = await _layanan.akun.masuk(
+        email: email,
+        kataSandi: kataSandi,
+      );
+      return true;
+    } on LayananPengecualian catch (e) {
+      _pesanGalat = e.pesan;
+      return false;
+    } catch (e) {
+      _pesanGalat = 'Terjadi kesalahan saat masuk: $e';
+      return false;
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
+    }
+  }
+
+  /// Mendaftarkan akun baru dan langsung masuk jika berhasil.
+  Future<bool> daftar({
+    required String nama,
+    required String email,
+    required String kataSandi,
+  }) async {
+    _sedangMemuat = true;
+    _pesanGalat = null;
+    notifyListeners();
+    try {
+      _penggunaAktif = await _layanan.akun.daftar(
+        nama: nama,
+        email: email,
+        kataSandi: kataSandi,
+      );
+      return true;
+    } on LayananPengecualian catch (e) {
+      _pesanGalat = e.pesan;
+      return false;
+    } catch (e) {
+      _pesanGalat = 'Terjadi kesalahan saat mendaftar: $e';
+      return false;
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> keluar() async {
     await _layanan.akun.keluar();
     _penggunaAktif = null;
+    _pesanGalat = null;
     notifyListeners();
   }
 }

@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/akun_provider.dart';
+import '../../providers/karier_provider.dart';
+import '../../providers/penilaian_provider.dart';
 import '../../providers/tema_provider.dart';
 import '../../widgets/kartu_kerangka.dart';
 import '../../widgets/logo_jenjang.dart';
 
-/// Panel admin untuk mengelola data master (kerangka F0).
+/// Panel admin untuk mengelola data master. Pengelolaan penuh dikerjakan pada Tahap F5.
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final temaProvider = context.watch<TemaProvider>();
+    final akunProvider = context.watch<AkunProvider>();
+
     return Scaffold(
       appBar: AppBar(
         title: const LogoJenjang(),
@@ -40,14 +45,21 @@ class AdminScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: KartuKerangka(
           ikon: Icons.admin_panel_settings_outlined,
-          judul: 'Panel Admin',
+          judul: 'Panel Admin (${akunProvider.penggunaAktif?.nama ?? 'Admin'})',
           tahapTarget: 'Tahap F5',
           deskripsi:
-              'Halaman ini akan digunakan oleh admin untuk menambah, mengubah, dan menonaktifkan karier, keterampilan, pemetaan bobot/tingkat, serta sumber belajar.',
+              'Anda masuk sebagai admin. Halaman ini akan digunakan untuk menambah, mengubah, dan menonaktifkan karier, keterampilan, pemetaan bobot/tingkat, serta sumber belajar.',
           aksiTambahan: OutlinedButton.icon(
-            onPressed: () => context.go('/masuk'),
-            icon: const Icon(Icons.arrow_back_rounded),
-            label: const Text('Kembali ke Halaman Masuk'),
+            onPressed: () async {
+              context.read<KarierProvider>().bersihkan();
+              context.read<PenilaianProvider>().bersihkan();
+              await akunProvider.keluar();
+              if (context.mounted) {
+                context.go('/masuk');
+              }
+            },
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text('Keluar'),
           ),
         ),
       ),

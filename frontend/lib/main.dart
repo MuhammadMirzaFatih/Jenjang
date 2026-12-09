@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/akun_provider.dart';
+import 'providers/karier_provider.dart';
+import 'providers/penilaian_provider.dart';
 import 'providers/tema_provider.dart';
 import 'services/penyedia_layanan.dart';
 
@@ -23,7 +26,7 @@ Future<void> main() async {
 }
 
 /// Akar widget aplikasi Jenjang dengan konfigurasi Provider, tema, dan rute.
-class JenjangApp extends StatelessWidget {
+class JenjangApp extends StatefulWidget {
   final PenyediaLayanan penyediaLayanan;
   final TemaProvider temaProvider;
 
@@ -34,13 +37,39 @@ class JenjangApp extends StatelessWidget {
   });
 
   @override
+  State<JenjangApp> createState() => _JenjangAppState();
+}
+
+class _JenjangAppState extends State<JenjangApp> {
+  late final AkunProvider _akunProvider;
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _akunProvider = AkunProvider(widget.penyediaLayanan)..periksaSesi();
+    _router = AppRouter.buatRouter(_akunProvider);
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _akunProvider.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<PenyediaLayanan>.value(value: penyediaLayanan),
-        ChangeNotifierProvider<TemaProvider>.value(value: temaProvider),
-        ChangeNotifierProvider<AkunProvider>(
-          create: (_) => AkunProvider(penyediaLayanan)..periksaSesi(),
+        Provider<PenyediaLayanan>.value(value: widget.penyediaLayanan),
+        ChangeNotifierProvider<TemaProvider>.value(value: widget.temaProvider),
+        ChangeNotifierProvider<AkunProvider>.value(value: _akunProvider),
+        ChangeNotifierProvider<KarierProvider>(
+          create: (_) => KarierProvider(widget.penyediaLayanan),
+        ),
+        ChangeNotifierProvider<PenilaianProvider>(
+          create: (_) => PenilaianProvider(widget.penyediaLayanan),
         ),
       ],
       child: Consumer<TemaProvider>(
@@ -51,7 +80,7 @@ class JenjangApp extends StatelessWidget {
             theme: AppTheme.terang,
             darkTheme: AppTheme.gelap,
             themeMode: tema.modeTema,
-            routerConfig: AppRouter.router,
+            routerConfig: _router,
           );
         },
       ),

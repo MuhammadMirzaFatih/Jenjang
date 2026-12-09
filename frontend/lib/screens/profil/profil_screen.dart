@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/akun_provider.dart';
+import '../../providers/karier_provider.dart';
+import '../../providers/penilaian_provider.dart';
 import '../../providers/tema_provider.dart';
 import '../../widgets/penanda_status.dart';
 
@@ -53,15 +55,14 @@ class ProfilScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  pengguna?.nama ?? 'Pengguna Pratinjau (F0)',
+                                  pengguna?.nama ?? '-',
                                   style: tema.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  pengguna?.email ??
-                                      'Autentikasi penuh aktif pada tahap F1',
+                                  pengguna?.email ?? '-',
                                   style: tema.textTheme.bodySmall?.copyWith(
                                     color: skema.onSurfaceVariant,
                                   ),
@@ -122,13 +123,15 @@ class ProfilScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
                         onPressed: () async {
+                          context.read<KarierProvider>().bersihkan();
+                          context.read<PenilaianProvider>().bersihkan();
                           await akunProvider.keluar();
                           if (context.mounted) {
                             context.go('/masuk');
                           }
                         },
                         icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Kembali ke Halaman Masuk'),
+                        label: const Text('Keluar'),
                       ),
                     ],
                   ),
