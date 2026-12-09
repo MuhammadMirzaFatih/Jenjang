@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/akun_provider.dart';
+import '../../providers/bukti_provider.dart';
 import '../../providers/karier_provider.dart';
 import '../../providers/penilaian_provider.dart';
 import '../../providers/roadmap_provider.dart';
@@ -127,6 +128,7 @@ class ProfilScreen extends StatelessWidget {
                           context.read<KarierProvider>().bersihkan();
                           context.read<PenilaianProvider>().bersihkan();
                           context.read<RoadmapProvider>().bersihkan();
+                          context.read<BuktiProvider>().bersihkan();
                           await akunProvider.keluar();
                           if (context.mounted) {
                             context.go('/masuk');

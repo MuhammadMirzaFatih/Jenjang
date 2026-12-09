@@ -39,7 +39,7 @@ class LayananBuktiTiruan implements LayananBukti {
     _validasiBukti(judul: judul, tautan: tautan);
 
     final daftarRoadmap = _penyimpanan.roadmapPengguna[penggunaId] ?? [];
-    int keterampilanId = 0;
+    int? keterampilanId;
     String namaKeterampilan = '';
     String judulTugas = '';
     for (final roadmap in daftarRoadmap) {
@@ -51,6 +51,11 @@ class LayananBuktiTiruan implements LayananBukti {
           break;
         }
       }
+      if (keterampilanId != null) break;
+    }
+
+    if (keterampilanId == null) {
+      throw const LayananPengecualian('Tugas roadmap tidak ditemukan.');
     }
 
     final bukti = BuktiKompetensi(

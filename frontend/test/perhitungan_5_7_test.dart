@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jenjang/models/analisis.dart';
+import 'package:jenjang/models/bukti_kompetensi.dart';
 import 'package:jenjang/models/penilaian.dart';
 import 'package:jenjang/models/roadmap.dart';
 import 'package:jenjang/services/contracts/layanan_pengecualian.dart';
 import 'package:jenjang/services/tiruan/hitung_kesenjangan_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_akun_tiruan.dart';
+import 'package:jenjang/services/tiruan/layanan_bukti_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_karier_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_penilaian_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_roadmap_tiruan.dart';
@@ -232,5 +234,102 @@ void main() {
     expect(roadmap.daftarTugas[0].estimasiJam, 5);
     expect(roadmap.daftarTugas[1].minggu, 2);
     expect(roadmap.daftarTugas[1].estimasiJam, 5);
+  });
+
+  test('Aturan 5.5 & 5.6: urutan wajib tugas, pembatalan, progres, kesiapan naik, dan riwayat', () async {
+    final penyimpanan = buatPenyimpanan();
+    final layananAkun = LayananAkunTiruan(penyimpanan);
+    final layananRoadmap = LayananRoadmapTiruan(penyimpanan);
+
+    await layananAkun.masuk(
+      email: 'pengguna@jenjang.test',
+      kataSandi: 'Pengguna12345',
+    );
+    final roadmap = await layananRoadmap.buatRoadmap();
+    final tugasPengujian1 = roadmap.daftarTugas[0]; // Pengujian kegunaan tingkat 1
+    final tugasPengujian2 = roadmap.daftarTugas[1]; // Pengujian kegunaan tingkat 2
+
+    // Tidak boleh menyelesaikan tingkat 2 sebelum tingkat 1 selesai.
+    await expectLater(
+      layananRoadmap.tandaiTugasSelesai(tugasPengujian2.id, true),
+      throwsA(isA<LayananPengecualian>()),
+    );
+
+    // Selesaikan tingkat 1 lalu tingkat 2 secara berurutan.
+    var terbaru = await layananRoadmap.tandaiTugasSelesai(tugasPengujian1.id, true);
+    expect(terbaru.progresPersen, 10); // floor(100 * 1 / 10) = 10
+    expect(terbaru.langkahBerikutnya?.id, tugasPengujian2.id);
+
+    terbaru = await layananRoadmap.tandaiTugasSelesai(tugasPengujian2.id, true);
+    expect(terbaru.progresPersen, 20);
+    final analisisSetelah2 = await layananRoadmap.ambilAnalisisKesenjangan();
+    // Pengujian kegunaan naik dari 0 -> 2 (selisih turun 2 * bobot 4 = 8; kesenjangan 45 -> 37; kesiapan 55/92 -> 60%)
+    expect(analisisSetelah2.totalKesenjangan, 37);
+    expect(analisisSetelah2.kesiapanPersen, 60);
+
+    // Tidak boleh membatalkan tingkat 1 saat tingkat 2 masih selesai.
+    await expectLater(
+      layananRoadmap.tandaiTugasSelesai(tugasPengujian1.id, false),
+      throwsA(isA<LayananPengecualian>()),
+    );
+
+    // Batalkan tingkat 2 dulu, baru tingkat 1 diperbolehkan.
+    terbaru = await layananRoadmap.tandaiTugasSelesai(tugasPengujian2.id, false);
+    terbaru = await layananRoadmap.tandaiTugasSelesai(tugasPengujian1.id, false);
+    expect(terbaru.progresPersen, 0);
+
+    // Riwayat kesiapan tercatat: 1 awal + 4 aksi toggle = 5 baris.
+    final riwayat = await layananRoadmap.ambilRiwayatKesiapan();
+    expect(riwayat.length, 5);
+    expect(riwayat.first.kesiapanPersen, 51);
+  });
+
+  test('Fitur 7: tambah, validasi tautan, ubah, dan hapus bukti kompetensi', () async {
+    final penyimpanan = buatPenyimpanan();
+    final layananAkun = LayananAkunTiruan(penyimpanan);
+    final layananRoadmap = LayananRoadmapTiruan(penyimpanan);
+    final layananBukti = LayananBuktiTiruan(penyimpanan);
+
+    await layananAkun.masuk(
+      email: 'pengguna@jenjang.test',
+      kataSandi: 'Pengguna12345',
+    );
+    final roadmap = await layananRoadmap.buatRoadmap();
+    final tugasId = roadmap.daftarTugas.first.id;
+
+    // Tautan tidak valid ditolak.
+    await expectLater(
+      layananBukti.tambahBukti(
+        tugasRoadmapId: tugasId,
+        jenis: JenisBukti.proyek,
+        judul: 'Proyek Salah',
+        tautan: 'bukan-url',
+        catatan: '',
+      ),
+      throwsA(isA<LayananPengecualian>()),
+    );
+
+    final bukti = await layananBukti.tambahBukti(
+      tugasRoadmapId: tugasId,
+      jenis: JenisBukti.proyek,
+      judul: 'Laporan Uji Kegunaan',
+      tautan: 'https://github.com/contoh/laporan-ux',
+      catatan: 'Pengujian 5 pengguna',
+    );
+    expect(bukti.namaKeterampilan, 'Pengujian kegunaan');
+    expect((await layananBukti.ambilSemuaBukti()).length, 1);
+
+    final diubah = await layananBukti.ubahBukti(
+      id: bukti.id,
+      jenis: JenisBukti.sertifikat,
+      judul: 'Sertifikat UX Testing',
+      tautan: 'https://example.com/sertifikat',
+      catatan: 'Lulus',
+    );
+    expect(diubah.jenis, JenisBukti.sertifikat);
+    expect(diubah.judul, 'Sertifikat UX Testing');
+
+    await layananBukti.hapusBukti(bukti.id);
+    expect(await layananBukti.ambilSemuaBukti(), isEmpty);
   });
 }

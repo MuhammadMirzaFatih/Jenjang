@@ -119,6 +119,27 @@ class RoadmapProvider extends ChangeNotifier {
     }
   }
 
+  /// Menandai atau membatalkan status selesai suatu tugas sesuai urutan wajib 5.5 PRD.
+  Future<bool> tandaiTugas(int tugasId, bool selesai) async {
+    _sedangMemproses = true;
+    _pesanGalat = null;
+    notifyListeners();
+    try {
+      _roadmapAktif = await _layanan.roadmap.tandaiTugasSelesai(tugasId, selesai);
+      _analisis = await _layanan.roadmap.ambilAnalisisKesenjangan();
+      return true;
+    } on LayananPengecualian catch (e) {
+      _pesanGalat = e.pesan;
+      return false;
+    } catch (e) {
+      _pesanGalat = 'Gagal memperbarui status tugas: $e';
+      return false;
+    } finally {
+      _sedangMemproses = false;
+      notifyListeners();
+    }
+  }
+
   /// Membersihkan state lokal saat berganti akun atau keluar.
   void bersihkan() {
     _analisis = null;

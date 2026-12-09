@@ -287,6 +287,8 @@ void main() {
     expect(find.text('10 tugas'), findsOneWidget);
     expect(find.text('38 jam total'), findsOneWidget);
     expect(find.text('5 minggu'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Minggu 1'));
     expect(find.text('Minggu 1'), findsOneWidget);
 
     // Uji tombol Buat ulang dengan dialog konfirmasi.
@@ -298,16 +300,75 @@ void main() {
     await tester.tap(find.text('Ya, buat ulang'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Arsip Roadmap (1)'),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    await tester.ensureVisible(find.text('Arsip Roadmap (1)'));
     expect(find.text('Arsip Roadmap (1)'), findsOneWidget);
+  });
+
+  testWidgets('Pelacak tugas berurutan, kartu Langkah Berikutnya, dan Bukti Saya', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    SharedPreferences.setMockInitialValues({});
+    final penyediaLayanan = PenyediaLayanan.inisialisasiDariJson(isiJsonAwal);
+    final temaProvider = TemaProvider();
+    await temaProvider.muatPreferensi();
+
+    await tester.pumpWidget(
+      JenjangApp(
+        penyediaLayanan: penyediaLayanan,
+        temaProvider: temaProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Masuk sebagai Pengguna A.
+    await tester.tap(find.text('Pengguna A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+
+    // Buka tab Roadmap dan buat roadmap.
+    await tester.tap(find.text('Roadmap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat roadmap'));
+    await tester.pumpAndSettle();
+
+    // Pastikan kartu Langkah berikutnya dan progres awal 0% tampil.
+    expect(find.text('Langkah berikutnya'), findsOneWidget);
+    expect(find.text('Progres roadmap: 0% (0/10 tugas)'), findsOneWidget);
+    expect(find.text('Kesiapan: 51%'), findsOneWidget);
+
+    // Tandai tugas pertama selesai lewat tombol pada Langkah berikutnya.
+    await tester.ensureVisible(find.text('Tandai selesai'));
+    await tester.tap(find.text('Tandai selesai'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Progres roadmap: 10% (1/10 tugas)'), findsOneWidget);
+    expect(find.text('Kesiapan: 55%'), findsOneWidget);
+
+    // Tambah bukti pada tugas pertama di roadmap.
+    await tester.ensureVisible(find.text('Tambah bukti').first);
+    await tester.tap(find.text('Tambah bukti').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Judul bukti'),
+      'Studi Kasus Uji Kegunaan',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tautan (http atau https)'),
+      'https://github.com/contoh/ux-case',
+    );
+    await tester.tap(find.text('Simpan Bukti'));
+    await tester.pumpAndSettle();
+
+    // Buka tab Bukti dan pastikan bukti dikelompokkan di Pengujian kegunaan.
+    await tester.tap(find.text('Bukti'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bukti Saya'), findsOneWidget);
+    expect(find.text('Pengujian kegunaan'), findsOneWidget);
+    expect(find.text('Studi Kasus Uji Kegunaan'), findsOneWidget);
   });
 }

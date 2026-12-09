@@ -147,9 +147,82 @@ class LayananRoadmapTiruan implements LayananRoadmap {
 
   @override
   Future<Roadmap> tandaiTugasSelesai(int tugasId, bool selesai) async {
-    throw const LayananPengecualian(
-      'Pelacakan penyelesaian tugas akan tersedia pada tahap F3.',
+    final penggunaId = _penyimpanan.penggunaAktifId;
+    if (penggunaId == null) {
+      throw const LayananPengecualian('Silakan masuk terlebih dahulu.');
+    }
+
+    final daftarRoadmap = _penyimpanan.roadmapPengguna[penggunaId] ?? [];
+    final indeksRoadmap = daftarRoadmap.indexWhere(
+      (r) => r.status == StatusRoadmap.aktif,
     );
+    if (indeksRoadmap == -1) {
+      throw const LayananPengecualian('Roadmap aktif tidak ditemukan.');
+    }
+
+    final roadmap = daftarRoadmap[indeksRoadmap];
+    final indeksTugas = roadmap.daftarTugas.indexWhere((t) => t.id == tugasId);
+    if (indeksTugas == -1) {
+      throw const LayananPengecualian('Tugas roadmap tidak ditemukan.');
+    }
+
+    final targetTugas = roadmap.daftarTugas[indeksTugas];
+    if (targetTugas.selesai == selesai) {
+      return roadmap;
+    }
+
+    if (selesai) {
+      // Aturan 5.5: tugas tingkat sebelumnya pada keterampilan sama harus selesai.
+      final adaSebelumnyaBelumSelesai = roadmap.daftarTugas.any(
+        (t) =>
+            t.keterampilanId == targetTugas.keterampilanId &&
+            t.tingkatTarget < targetTugas.tingkatTarget &&
+            !t.selesai,
+      );
+      if (adaSebelumnyaBelumSelesai) {
+        throw const LayananPengecualian(
+          'Selesaikan tugas tingkat sebelumnya pada keterampilan ini terlebih dahulu.',
+        );
+      }
+    } else {
+      // Aturan 5.5: tidak boleh dibatalkan jika tingkat lebih tinggi masih selesai.
+      final adaSesudahnyaMasihSelesai = roadmap.daftarTugas.any(
+        (t) =>
+            t.keterampilanId == targetTugas.keterampilanId &&
+            t.tingkatTarget > targetTugas.tingkatTarget &&
+            t.selesai,
+      );
+      if (adaSesudahnyaMasihSelesai) {
+        throw const LayananPengecualian(
+          'Batalkan tanda selesai pada tugas tingkat lebih tinggi terlebih dahulu.',
+        );
+      }
+    }
+
+    final daftarTugasBaru = List<TugasRoadmap>.from(roadmap.daftarTugas);
+    daftarTugasBaru[indeksTugas] = targetTugas.salinDengan(
+      selesai: selesai,
+      waktuSelesai: selesai ? DateTime.now() : null,
+      hapusWaktuSelesai: !selesai,
+    );
+
+    final roadmapDiperbarui = roadmap.salinDengan(daftarTugas: daftarTugasBaru);
+    daftarRoadmap[indeksRoadmap] = roadmapDiperbarui;
+
+    // Aturan 5.6: catat riwayat kesiapan setiap kali tugas ditandai selesai/dibatalkan.
+    final analisisTerkini = await ambilAnalisisKesenjangan();
+    _penyimpanan.riwayatPengguna.putIfAbsent(penggunaId, () => []).add(
+          RiwayatKesiapan(
+            id: _penyimpanan.buatIdBaru(),
+            penggunaId: penggunaId,
+            karierId: analisisTerkini.karierId,
+            namaKarier: analisisTerkini.namaKarier,
+            kesiapanPersen: analisisTerkini.kesiapanPersen,
+            waktuCatat: DateTime.now(),
+          ),
+        );
+
+    return roadmapDiperbarui;
   }
 
   @override

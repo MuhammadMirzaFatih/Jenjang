@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/akun_provider.dart';
+import '../../providers/bukti_provider.dart';
 import '../../providers/karier_provider.dart';
 import '../../providers/penilaian_provider.dart';
 import '../../providers/roadmap_provider.dart';
@@ -39,6 +40,7 @@ class _MasukScreenState extends State<MasukScreen> {
     final karierProvider = context.read<KarierProvider>();
     final penilaianProvider = context.read<PenilaianProvider>();
     final roadmapProvider = context.read<RoadmapProvider>();
+    final buktiProvider = context.read<BuktiProvider>();
 
     final berhasil = await akunProvider.masuk(
       email: _emailController.text,
@@ -49,6 +51,7 @@ class _MasukScreenState extends State<MasukScreen> {
     karierProvider.bersihkan();
     penilaianProvider.bersihkan();
     roadmapProvider.bersihkan();
+    buktiProvider.bersihkan();
   }
 
   void _isiAkunContoh(String email, String sandi) {

@@ -41,6 +41,7 @@ class TugasRoadmap {
   TugasRoadmap salinDengan({
     bool? selesai,
     DateTime? waktuSelesai,
+    bool hapusWaktuSelesai = false,
     List<SumberBelajar>? sumberBelajar,
   }) {
     return TugasRoadmap(
@@ -54,7 +55,8 @@ class TugasRoadmap {
       judul: judul,
       estimasiJam: estimasiJam,
       selesai: selesai ?? this.selesai,
-      waktuSelesai: waktuSelesai ?? this.waktuSelesai,
+      waktuSelesai:
+          hapusWaktuSelesai ? null : (waktuSelesai ?? this.waktuSelesai),
       sumberBelajar: sumberBelajar ?? this.sumberBelajar,
     );
   }

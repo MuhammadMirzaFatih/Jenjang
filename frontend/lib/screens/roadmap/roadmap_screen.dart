@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format_tanggal.dart';
+import '../../models/analisis.dart';
+import '../../models/bukti_kompetensi.dart';
 import '../../models/roadmap.dart';
 import '../../models/sumber_belajar.dart';
+import '../../providers/bukti_provider.dart';
 import '../../providers/roadmap_provider.dart';
+import '../../widgets/dialog_bukti.dart';
 import '../../widgets/kotak_pesan.dart';
 import '../../widgets/penanda_status.dart';
 
-/// Halaman roadmap belajar mingguan, sumber belajar, dan arsip roadmap (Fitur 5 PRD).
-/// Penandaan selesai tugas dan bukti kompetensi ditambahkan pada Tahap F3.
+/// Halaman roadmap mingguan, pelacak tugas berurutan, dan bukti per tugas (Fitur 5–7 PRD).
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({super.key});
 
@@ -26,9 +28,16 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<RoadmapProvider>().muatRoadmap();
+        _muatUlangSemua();
       }
     });
+  }
+
+  Future<void> _muatUlangSemua() async {
+    await Future.wait([
+      context.read<RoadmapProvider>().muatRoadmap(),
+      context.read<BuktiProvider>().muatSemua(),
+    ]);
   }
 
   Future<void> _buatRoadmap() async {
@@ -37,7 +46,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     if (!mounted) return;
     if (berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Roadmap belajar mingguan berhasil dibuat.')),
+        const SnackBar(
+          content: Text('Roadmap belajar mingguan berhasil dibuat.'),
+        ),
       );
     }
   }
@@ -70,19 +81,59 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     if (berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Roadmap lama diarsipkan dan roadmap baru berhasil disusun.'),
+          content: Text(
+            'Roadmap lama diarsipkan dan roadmap baru berhasil disusun.',
+          ),
         ),
       );
     }
   }
 
-  Future<void> _bukaTautan(String tautan) async {
-    final uri = Uri.tryParse(tautan);
-    if (uri == null) return;
-    final berhasil = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!berhasil && mounted) {
+  Future<void> _toggleTugas(TugasRoadmap tugas, bool selesai) async {
+    final provider = context.read<RoadmapProvider>();
+    final berhasil = await provider.tandaiTugas(tugas.id, selesai);
+    if (!mounted) return;
+    if (!berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tidak dapat membuka tautan: $tautan')),
+        SnackBar(
+          content: Text(
+            provider.pesanGalat ?? 'Tidak dapat mengubah status tugas.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _tambahAtauUbahBukti(
+    TugasRoadmap tugas, {
+    BuktiKompetensi? buktiLama,
+  }) async {
+    final berhasil = await tampilkanDialogBukti(
+      context: context,
+      tugasRoadmapId: tugas.id,
+      judulTugas: tugas.judul,
+      buktiLama: buktiLama,
+    );
+    if (!mounted || !berhasil) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          buktiLama == null
+              ? 'Bukti kompetensi berhasil ditambahkan.'
+              : 'Bukti kompetensi berhasil diperbarui.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _hapusBukti(BuktiKompetensi bukti) async {
+    final setuju = await konfirmasiHapusBukti(context, bukti.judul);
+    if (!setuju || !mounted) return;
+    final berhasil = await context.read<BuktiProvider>().hapusBukti(bukti.id);
+    if (!mounted) return;
+    if (berhasil) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bukti kompetensi dihapus.')),
       );
     }
   }
@@ -91,24 +142,27 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final skema = tema.colorScheme;
-    final provider = context.watch<RoadmapProvider>();
+    final roadmapProvider = context.watch<RoadmapProvider>();
+    final buktiProvider = context.watch<BuktiProvider>();
 
-    if (provider.sedangMemuat &&
-        provider.roadmapAktif == null &&
-        provider.analisis == null) {
+    if (roadmapProvider.sedangMemuat &&
+        roadmapProvider.roadmapAktif == null &&
+        roadmapProvider.analisis == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final roadmapAktif = provider.roadmapAktif;
-    final analisis = provider.analisis;
-    final arsip = provider.arsipRoadmap;
+    final roadmapAktif = roadmapProvider.roadmapAktif;
+    final analisis = roadmapProvider.analisis;
+    final arsip = roadmapProvider.arsipRoadmap;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 880),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Row(
               children: [
                 Expanded(
@@ -123,7 +177,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Rencana belajar terurut berdasarkan prioritas kesenjangan dan waktu belajar per minggu.',
+                        'Selesaikan tugas secara berurutan per keterampilan dan lampirkan bukti kompetensi.',
                         style: tema.textTheme.bodyMedium?.copyWith(
                           color: skema.onSurfaceVariant,
                         ),
@@ -133,14 +187,14 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 ),
                 IconButton.outlined(
                   tooltip: 'Muat ulang roadmap',
-                  onPressed: () => provider.muatRoadmap(),
+                  onPressed: _muatUlangSemua,
                   icon: const Icon(Icons.refresh_rounded),
                 ),
               ],
             ),
-            if (provider.pesanGalat != null) ...[
+            if (roadmapProvider.pesanGalat != null) ...[
               const SizedBox(height: 14),
-              KotakPesan.galat(provider.pesanGalat!),
+              KotakPesan.galat(roadmapProvider.pesanGalat!),
             ],
             const SizedBox(height: 16),
             if (roadmapAktif == null)
@@ -149,15 +203,23 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 semuaTerpenuhi:
                     analisis != null && analisis.prioritasBelajar.isEmpty,
                 namaKarier: analisis?.namaKarier,
-                pesanGalat: provider.pesanGalat,
-                sedangMemproses: provider.sedangMemproses,
+                pesanGalat: roadmapProvider.pesanGalat,
+                sedangMemproses: roadmapProvider.sedangMemproses,
                 onBuatRoadmap: _buatRoadmap,
               )
             else ...[
               _KartuRingkasanRoadmap(
                 roadmap: roadmapAktif,
-                sedangMemproses: provider.sedangMemproses,
+                analisis: analisis,
+                sedangMemproses: roadmapProvider.sedangMemproses,
                 onBuatUlang: _konfirmasiBuatUlang,
+              ),
+              const SizedBox(height: 14),
+              _KartuLangkahBerikutnya(
+                roadmap: roadmapAktif,
+                sedangMemproses: roadmapProvider.sedangMemproses,
+                onTandaiSelesai: (tugas) => _toggleTugas(tugas, true),
+                onBukaTautan: (tautan) => bukaTautanEksternal(context, tautan),
               ),
               const SizedBox(height: 18),
               ..._kelompokkanPerMinggu(roadmapAktif).entries.map((entry) {
@@ -173,7 +235,16 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                     ),
                     kapasitasMinggu: roadmapAktif.waktuBelajarPerMinggu,
                     daftarTugas: daftarTugas,
-                    onBukaTautan: _bukaTautan,
+                    semuaTugasRoadmap: roadmapAktif.daftarTugas,
+                    sedangMemproses: roadmapProvider.sedangMemproses,
+                    buktiUntukTugas: buktiProvider.buktiUntukTugas,
+                    onToggleTugas: _toggleTugas,
+                    onBukaTautan: (tautan) =>
+                        bukaTautanEksternal(context, tautan),
+                    onTambahBukti: (tugas) => _tambahAtauUbahBukti(tugas),
+                    onUbahBukti: (tugas, bukti) =>
+                        _tambahAtauUbahBukti(tugas, buktiLama: bukti),
+                    onHapusBukti: _hapusBukti,
                   ),
                 );
               }),
@@ -194,8 +265,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );
@@ -258,8 +330,9 @@ class _KartuBelumAdaRoadmap extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
-                onPressed: () =>
-                    butuhPenilaian ? context.push('/penilaian') : context.go('/karier'),
+                onPressed: () => butuhPenilaian
+                    ? context.push('/penilaian')
+                    : context.go('/karier'),
                 icon: Icon(
                   butuhPenilaian
                       ? Icons.tune_rounded
@@ -349,11 +422,13 @@ class _KartuBelumAdaRoadmap extends StatelessWidget {
 
 class _KartuRingkasanRoadmap extends StatelessWidget {
   final Roadmap roadmap;
+  final HasilAnalisisKesenjangan? analisis;
   final bool sedangMemproses;
   final VoidCallback onBuatUlang;
 
   const _KartuRingkasanRoadmap({
     required this.roadmap,
+    required this.analisis,
     required this.sedangMemproses,
     required this.onBuatUlang,
   });
@@ -408,6 +483,34 @@ class _KartuRingkasanRoadmap extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Progres roadmap: ${roadmap.progresPersen}% (${roadmap.tugasSelesai}/${roadmap.jumlahTugas} tugas)',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (analisis != null)
+                  Text(
+                    'Kesiapan: ${analisis!.kesiapanPersen}%',
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: skema.primary,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: roadmap.progresPersen / 100,
+                minHeight: 10,
+              ),
+            ),
+            const SizedBox(height: 14),
             Wrap(
               spacing: 10,
               runSpacing: 8,
@@ -436,20 +539,159 @@ class _KartuRingkasanRoadmap extends StatelessWidget {
   }
 }
 
+class _KartuLangkahBerikutnya extends StatelessWidget {
+  final Roadmap roadmap;
+  final bool sedangMemproses;
+  final ValueChanged<TugasRoadmap> onTandaiSelesai;
+  final ValueChanged<String> onBukaTautan;
+
+  const _KartuLangkahBerikutnya({
+    required this.roadmap,
+    required this.sedangMemproses,
+    required this.onTandaiSelesai,
+    required this.onBukaTautan,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final skema = tema.colorScheme;
+    final tugas = roadmap.langkahBerikutnya;
+
+    if (tugas == null) {
+      return Card(
+        color: AppTheme.warnaTerpenuhi.withValues(alpha: 0.1),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.celebration_rounded,
+                color: AppTheme.warnaTerpenuhi,
+                size: 32,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Selamat! Semua Tugas Selesai',
+                      style: tema.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.warnaTerpenuhi,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Anda telah menyelesaikan seluruh tugas pada roadmap ${roadmap.namaKarier}.',
+                      style: tema.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                PenandaStatus(
+                  teks: 'Langkah berikutnya',
+                  ikon: Icons.arrow_forward_rounded,
+                  warna: skema.secondary,
+                ),
+                Text(
+                  'Minggu ${tugas.minggu} • ${tugas.estimasiJam} jam',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: skema.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              tugas.judul,
+              style: tema.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (tugas.sumberBelajar.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ...tugas.sumberBelajar.map(
+                (sumber) => _BarisSumberBelajar(
+                  sumber: sumber,
+                  onBukaTautan: onBukaTautan,
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed:
+                    sedangMemproses ? null : () => onTandaiSelesai(tugas),
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Tandai selesai'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _KartuMingguRoadmap extends StatelessWidget {
   final int minggu;
   final String rentangTanggal;
   final int kapasitasMinggu;
   final List<TugasRoadmap> daftarTugas;
+  final List<TugasRoadmap> semuaTugasRoadmap;
+  final bool sedangMemproses;
+  final List<BuktiKompetensi> Function(int tugasId) buktiUntukTugas;
+  final void Function(TugasRoadmap tugas, bool selesai) onToggleTugas;
   final ValueChanged<String> onBukaTautan;
+  final ValueChanged<TugasRoadmap> onTambahBukti;
+  final void Function(TugasRoadmap tugas, BuktiKompetensi bukti) onUbahBukti;
+  final ValueChanged<BuktiKompetensi> onHapusBukti;
 
   const _KartuMingguRoadmap({
     required this.minggu,
     required this.rentangTanggal,
     required this.kapasitasMinggu,
     required this.daftarTugas,
+    required this.semuaTugasRoadmap,
+    required this.sedangMemproses,
+    required this.buktiUntukTugas,
+    required this.onToggleTugas,
     required this.onBukaTautan,
+    required this.onTambahBukti,
+    required this.onUbahBukti,
+    required this.onHapusBukti,
   });
+
+  bool _adaPrasyaratBelumSelesai(TugasRoadmap tugas) {
+    return semuaTugasRoadmap.any(
+      (t) =>
+          t.keterampilanId == tugas.keterampilanId &&
+          t.tingkatTarget < tugas.tingkatTarget &&
+          !t.selesai,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -499,7 +741,15 @@ class _KartuMingguRoadmap extends StatelessWidget {
             ...daftarTugas.map(
               (tugas) => _ItemTugasRoadmap(
                 tugas: tugas,
+                terkunciUrutan:
+                    !tugas.selesai && _adaPrasyaratBelumSelesai(tugas),
+                sedangMemproses: sedangMemproses,
+                daftarBukti: buktiUntukTugas(tugas.id),
+                onToggle: (nilai) => onToggleTugas(tugas, nilai),
                 onBukaTautan: onBukaTautan,
+                onTambahBukti: () => onTambahBukti(tugas),
+                onUbahBukti: (bukti) => onUbahBukti(tugas, bukti),
+                onHapusBukti: onHapusBukti,
               ),
             ),
           ],
@@ -511,11 +761,25 @@ class _KartuMingguRoadmap extends StatelessWidget {
 
 class _ItemTugasRoadmap extends StatelessWidget {
   final TugasRoadmap tugas;
+  final bool terkunciUrutan;
+  final bool sedangMemproses;
+  final List<BuktiKompetensi> daftarBukti;
+  final ValueChanged<bool> onToggle;
   final ValueChanged<String> onBukaTautan;
+  final VoidCallback onTambahBukti;
+  final ValueChanged<BuktiKompetensi> onUbahBukti;
+  final ValueChanged<BuktiKompetensi> onHapusBukti;
 
   const _ItemTugasRoadmap({
     required this.tugas,
+    required this.terkunciUrutan,
+    required this.sedangMemproses,
+    required this.daftarBukti,
+    required this.onToggle,
     required this.onBukaTautan,
+    required this.onTambahBukti,
+    required this.onUbahBukti,
+    required this.onHapusBukti,
   });
 
   @override
@@ -527,8 +791,15 @@ class _ItemTugasRoadmap extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: skema.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: tugas.selesai
+            ? AppTheme.warnaTerpenuhi.withValues(alpha: 0.08)
+            : skema.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: tugas.selesai
+              ? AppTheme.warnaTerpenuhi.withValues(alpha: 0.35)
+              : Colors.transparent,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,30 +807,25 @@ class _ItemTugasRoadmap extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: skema.primary.withValues(alpha: 0.14),
-                child: Text(
-                  '${tugas.urutan}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: skema.primary,
-                  ),
-                ),
+              Checkbox(
+                value: tugas.selesai,
+                onChanged: sedangMemproses
+                    ? null
+                    : (nilai) => onToggle(nilai ?? false),
               ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tugas.judul,
+                      '${tugas.urutan}. ${tugas.judul}',
                       style: tema.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
+                        decoration:
+                            tugas.selesai ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,
@@ -570,13 +836,21 @@ class _ItemTugasRoadmap extends StatelessWidget {
                           warna: skema.primary,
                         ),
                         PenandaStatus(
-                          teks: tugas.selesai ? 'Selesai' : 'Belum selesai',
+                          teks: tugas.selesai
+                              ? 'Selesai'
+                              : (terkunciUrutan
+                                  ? 'Tunggu tingkat sebelumnya'
+                                  : 'Belum selesai'),
                           ikon: tugas.selesai
                               ? Icons.check_circle_outline_rounded
-                              : Icons.radio_button_unchecked_rounded,
+                              : (terkunciUrutan
+                                  ? Icons.lock_outline_rounded
+                                  : Icons.radio_button_unchecked_rounded),
                           warna: tugas.selesai
                               ? AppTheme.warnaTerpenuhi
-                              : skema.onSurfaceVariant,
+                              : (terkunciUrutan
+                                  ? AppTheme.warnaSedang
+                                  : skema.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -594,7 +868,7 @@ class _ItemTugasRoadmap extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             ...tugas.sumberBelajar.map(
               (sumber) => _BarisSumberBelajar(
                 sumber: sumber,
@@ -602,6 +876,101 @@ class _ItemTugasRoadmap extends StatelessWidget {
               ),
             ),
           ],
+          const Divider(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Bukti kompetensi (${daftarBukti.length})',
+                style: tema.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onTambahBukti,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Tambah bukti'),
+              ),
+            ],
+          ),
+          if (daftarBukti.isNotEmpty)
+            ...daftarBukti.map(
+              (bukti) => Container(
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: skema.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: skema.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        penandaJenisBukti(bukti.jenis),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'Ubah bukti',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => onUbahBukti(bukti),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                        ),
+                        IconButton(
+                          tooltip: 'Hapus bukti',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => onHapusBukti(bukti),
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      bukti.judul,
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (bukti.catatan.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        bukti.catatan,
+                        style: tema.textTheme.bodySmall?.copyWith(
+                          color: skema.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    InkWell(
+                      onTap: () => onBukaTautan(bukti.tautan),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 14,
+                            color: skema.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              bukti.tautan,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tema.textTheme.bodySmall?.copyWith(
+                                color: skema.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
