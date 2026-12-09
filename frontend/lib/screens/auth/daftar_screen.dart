@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/admin_provider.dart';
 import '../../providers/akun_provider.dart';
 import '../../providers/bukti_provider.dart';
 import '../../providers/karier_provider.dart';
@@ -45,6 +46,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
     final penilaianProvider = context.read<PenilaianProvider>();
     final roadmapProvider = context.read<RoadmapProvider>();
     final buktiProvider = context.read<BuktiProvider>();
+    final adminProvider = context.read<AdminProvider>();
 
     final berhasil = await akunProvider.daftar(
       nama: _namaController.text,
@@ -57,6 +59,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
     penilaianProvider.bersihkan();
     roadmapProvider.bersihkan();
     buktiProvider.bersihkan();
+    adminProvider.bersihkan();
   }
 
   @override

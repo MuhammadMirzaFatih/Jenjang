@@ -8,6 +8,7 @@ import 'package:jenjang/models/penilaian.dart';
 import 'package:jenjang/models/roadmap.dart';
 import 'package:jenjang/services/contracts/layanan_pengecualian.dart';
 import 'package:jenjang/services/tiruan/hitung_kesenjangan_tiruan.dart';
+import 'package:jenjang/services/tiruan/layanan_admin_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_akun_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_bukti_tiruan.dart';
 import 'package:jenjang/services/tiruan/layanan_karier_tiruan.dart';
@@ -331,5 +332,69 @@ void main() {
 
     await layananBukti.hapusBukti(bukti.id);
     expect(await layananBukti.ambilSemuaBukti(), isEmpty);
+  });
+
+  test('Fitur 9 & 10: admin ubah bobot memengaruhi analisis baru tanpa ubah roadmap tersimpan, blokir hapus dipakai, dan profil', () async {
+    final penyimpanan = buatPenyimpanan();
+    final layananAkun = LayananAkunTiruan(penyimpanan);
+    final layananRoadmap = LayananRoadmapTiruan(penyimpanan);
+    final layananAdmin = LayananAdminTiruan(penyimpanan);
+
+    // Pengguna A membuat roadmap lebih dulu (10 tugas, 38 jam).
+    await layananAkun.masuk(
+      email: 'pengguna@jenjang.test',
+      kataSandi: 'Pengguna12345',
+    );
+    final roadmapAwal = await layananRoadmap.buatRoadmap();
+    expect(roadmapAwal.jumlahTugas, 10);
+
+    // Ubah nama & ganti kata sandi pengguna.
+    final diperbarui = await layananAkun.ubahNama('Budi Baru');
+    expect(diperbarui.nama, 'Budi Baru');
+    await layananAkun.gantiKataSandi(
+      kataSandiLama: 'Pengguna12345',
+      kataSandiBaru: 'SandiBaru123',
+    );
+    await layananAkun.keluar();
+
+    // Masuk kembali memakai kata sandi baru.
+    final masukLagi = await layananAkun.masuk(
+      email: 'pengguna@jenjang.test',
+      kataSandi: 'SandiBaru123',
+    );
+    expect(masukLagi.nama, 'Budi Baru');
+    await layananAkun.keluar();
+
+    // Admin masuk, mencoba menghapus pemetaan yang sedang dipakai pengguna (harus ditolak).
+    await layananAkun.masuk(
+      email: 'admin@jenjang.test',
+      kataSandi: 'Admin12345',
+    );
+    final pemetaanUiUx = await layananAdmin.ambilPemetaanKarier(1);
+    await expectLater(
+      layananAdmin.hapusPemetaan(pemetaanUiUx.first.id),
+      throwsA(isA<LayananPengecualian>()),
+    );
+
+    // Admin mengubah bobot & kebutuhan pada salah satu pemetaan UI/UX Designer (Riset pengguna: tingkat 4, bobot 5).
+    final pemetaanRiset = pemetaanUiUx.firstWhere((p) => p.keterampilanId == 1);
+    await layananAdmin.simpanPemetaan(
+      id: pemetaanRiset.id,
+      karierId: 1,
+      keterampilanId: 1,
+      tingkatDibutuhkan: 4,
+      bobot: 5,
+    );
+    await layananAkun.keluar();
+
+    // Pengguna A masuk kembali: roadmap lama tetap 10 tugas, analisis baru berubah (totalMaksimum 92 -> 97).
+    await layananAkun.masuk(
+      email: 'pengguna@jenjang.test',
+      kataSandi: 'SandiBaru123',
+    );
+    final roadmapTersimpan = await layananRoadmap.ambilRoadmapAktif();
+    expect(roadmapTersimpan?.jumlahTugas, 10);
+    final analisisSetelah = await layananRoadmap.ambilAnalisisKesenjangan();
+    expect(analisisSetelah.totalMaksimum, 97);
   });
 }

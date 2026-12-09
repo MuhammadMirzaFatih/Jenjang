@@ -200,7 +200,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Masuk sebagai admin.
+    // Masuk sebagai Admin.
     await tester.ensureVisible(find.text('Admin'));
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
@@ -208,11 +208,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Panel Admin (Admin Jenjang)'), findsOneWidget);
+    expect(find.text('Kelola Karier (5)'), findsOneWidget);
 
     // Keluar dan uji daftar akun baru.
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Keluar'));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Keluar'));
+    await tester.tap(find.byTooltip('Keluar'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Belum punya akun? Daftar di sini'));
@@ -416,5 +415,64 @@ void main() {
     expect(find.text('0 dari 10 tugas selesai'), findsOneWidget);
     expect(find.text('Langkah berikutnya'), findsOneWidget);
     expect(find.text('Tugas Minggu Ini (Minggu 1)'), findsOneWidget);
+  });
+
+  testWidgets('Panel Admin penuh serta ubah nama dan mode gelap di Profil F5', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    SharedPreferences.setMockInitialValues({});
+    final penyediaLayanan = PenyediaLayanan.inisialisasiDariJson(isiJsonAwal);
+    final temaProvider = TemaProvider();
+    await temaProvider.muatPreferensi();
+
+    await tester.pumpWidget(
+      JenjangApp(
+        penyediaLayanan: penyediaLayanan,
+        temaProvider: temaProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Masuk sebagai Admin.
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+
+    // Pastikan 4 tab Panel Admin muncul.
+    expect(find.text('Kelola Karier (5)'), findsOneWidget);
+    await tester.tap(find.text('Keterampilan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kelola Keterampilan (21)'), findsOneWidget);
+
+    await tester.tap(find.text('Pemetaan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pemetaan Karier & Keterampilan'), findsOneWidget);
+
+    await tester.tap(find.text('Sumber Belajar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sumber Belajar (72)'), findsOneWidget);
+
+    // Buka Profil, ubah nama, dan uji mode gelap.
+    await tester.tap(find.byTooltip('Profil dan pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mode data tiruan'), findsOneWidget);
+
+    await tester.tap(find.text('Ubah Nama'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nama lengkap'),
+      'Admin Utama',
+    );
+    await tester.tap(find.text('Simpan Nama'));
+    await tester.pumpAndSettle();
+    expect(find.text('Admin Utama'), findsOneWidget);
+
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(temaProvider.apakahGelap, isTrue);
   });
 }

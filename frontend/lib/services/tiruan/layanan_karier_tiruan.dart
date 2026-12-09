@@ -14,7 +14,7 @@ class LayananKarierTiruan implements LayananKarier {
   Future<List<Karier>> ambilDaftarKarier() async {
     return _penyimpanan.daftarKarier.where((k) => k.aktif).map((karier) {
       final pemetaan = _penyimpanan.daftarPemetaan
-          .where((p) => p.karierId == karier.id)
+          .where((p) => p.karierId == karier.id && (p.keterampilan?.aktif ?? true))
           .toList();
       return karier.salinDengan(
         jumlahKeterampilan: pemetaan.length,
@@ -30,7 +30,7 @@ class LayananKarierTiruan implements LayananKarier {
       orElse: () => throw const LayananPengecualian('Karier tidak ditemukan.'),
     );
     final pemetaan = _penyimpanan.daftarPemetaan
-        .where((p) => p.karierId == karier.id)
+        .where((p) => p.karierId == karier.id && (p.keterampilan?.aktif ?? true))
         .toList();
     return karier.salinDengan(
       jumlahKeterampilan: pemetaan.length,

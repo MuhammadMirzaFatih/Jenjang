@@ -33,6 +33,13 @@ class LayananAdminTiruan implements LayananAdmin {
     if (nama.trim().isEmpty || deskripsi.trim().isEmpty) {
       throw const LayananPengecualian('Nama dan deskripsi karier wajib diisi.');
     }
+    final namaLower = nama.trim().toLowerCase();
+    final duplikat = _penyimpanan.daftarKarier.any(
+      (k) => k.id != id && k.nama.toLowerCase() == namaLower,
+    );
+    if (duplikat) {
+      throw const LayananPengecualian('Nama karier sudah terdaftar.');
+    }
     if (id == null) {
       final baru = Karier(
         id: _penyimpanan.buatIdBaru(),
@@ -85,6 +92,13 @@ class LayananAdminTiruan implements LayananAdmin {
         'Jam per tingkat harus antara 1 sampai 5 jam.',
       );
     }
+    final namaLower = nama.trim().toLowerCase();
+    final duplikat = _penyimpanan.daftarKeterampilan.any(
+      (k) => k.id != id && k.nama.toLowerCase() == namaLower,
+    );
+    if (duplikat) {
+      throw const LayananPengecualian('Nama keterampilan sudah terdaftar.');
+    }
     if (id == null) {
       final baru = Keterampilan(
         id: _penyimpanan.buatIdBaru(),
@@ -105,6 +119,7 @@ class LayananAdminTiruan implements LayananAdmin {
       jamPerTingkat: jamPerTingkat,
     );
     _penyimpanan.daftarKeterampilan[idx] = diperbarui;
+    _segarkanPemetaanKeterampilan(diperbarui);
     return diperbarui;
   }
 
@@ -112,8 +127,26 @@ class LayananAdminTiruan implements LayananAdmin {
   Future<void> ubahStatusKeterampilan(int id, bool aktif) async {
     final idx = _penyimpanan.daftarKeterampilan.indexWhere((k) => k.id == id);
     if (idx != -1) {
-      _penyimpanan.daftarKeterampilan[idx] =
+      final diperbarui =
           _penyimpanan.daftarKeterampilan[idx].salinDengan(aktif: aktif);
+      _penyimpanan.daftarKeterampilan[idx] = diperbarui;
+      _segarkanPemetaanKeterampilan(diperbarui);
+    }
+  }
+
+  void _segarkanPemetaanKeterampilan(Keterampilan keterampilan) {
+    for (var i = 0; i < _penyimpanan.daftarPemetaan.length; i++) {
+      final p = _penyimpanan.daftarPemetaan[i];
+      if (p.keterampilanId == keterampilan.id) {
+        _penyimpanan.daftarPemetaan[i] = KarierKeterampilan(
+          id: p.id,
+          karierId: p.karierId,
+          keterampilanId: p.keterampilanId,
+          tingkatDibutuhkan: p.tingkatDibutuhkan,
+          bobot: p.bobot,
+          keterampilan: keterampilan,
+        );
+      }
     }
   }
 
@@ -132,11 +165,30 @@ class LayananAdminTiruan implements LayananAdmin {
     required int tingkatDibutuhkan,
     required int bobot,
   }) async {
+    if (tingkatDibutuhkan < 1 || tingkatDibutuhkan > 4) {
+      throw const LayananPengecualian(
+        'Tingkat dibutuhkan harus antara 1 sampai 4.',
+      );
+    }
+    if (bobot < 1 || bobot > 5) {
+      throw const LayananPengecualian('Bobot harus antara 1 sampai 5.');
+    }
     final keterampilan = _penyimpanan.daftarKeterampilan.firstWhere(
       (k) => k.id == keterampilanId,
       orElse: () =>
           throw const LayananPengecualian('Keterampilan tidak ditemukan.'),
     );
+    final duplikat = _penyimpanan.daftarPemetaan.any(
+      (p) =>
+          p.id != id &&
+          p.karierId == karierId &&
+          p.keterampilanId == keterampilanId,
+    );
+    if (duplikat) {
+      throw const LayananPengecualian(
+        'Keterampilan ini sudah ada dalam pemetaan karier tersebut.',
+      );
+    }
     final item = KarierKeterampilan(
       id: id ?? _penyimpanan.buatIdBaru(),
       karierId: karierId,
@@ -149,16 +201,43 @@ class LayananAdminTiruan implements LayananAdmin {
       _penyimpanan.daftarPemetaan.add(item);
     } else {
       final idx = _penyimpanan.daftarPemetaan.indexWhere((p) => p.id == id);
-      if (idx != -1) {
-        _penyimpanan.daftarPemetaan[idx] = item;
+      if (idx == -1) {
+        throw const LayananPengecualian('Pemetaan tidak ditemukan.');
       }
+      _penyimpanan.daftarPemetaan[idx] = item;
     }
     return item;
   }
 
   @override
   Future<void> hapusPemetaan(int id) async {
-    _penyimpanan.daftarPemetaan.removeWhere((p) => p.id == id);
+    final idx = _penyimpanan.daftarPemetaan.indexWhere((p) => p.id == id);
+    if (idx == -1) return;
+    final target = _penyimpanan.daftarPemetaan[idx];
+
+    // Data yang sedang dipakai pengguna tidak boleh dihapus; tawarkan nonaktifkan.
+    final dipakaiDiTarget = _penyimpanan.targetKarierPengguna.values.any(
+      (t) => t.karierId == target.karierId,
+    );
+    final dipakaiDiPenilaian = _penyimpanan.penilaianPengguna.values.any(
+      (peta) => peta.containsKey(target.keterampilanId),
+    );
+    final dipakaiDiRoadmap = _penyimpanan.roadmapPengguna.values.any(
+      (daftar) => daftar.any(
+        (r) =>
+            r.karierId == target.karierId ||
+            r.daftarTugas
+                .any((t) => t.keterampilanId == target.keterampilanId),
+      ),
+    );
+
+    if (dipakaiDiTarget || dipakaiDiPenilaian || dipakaiDiRoadmap) {
+      throw const LayananPengecualian(
+        'Pemetaan ini sedang dipakai oleh pengguna sehingga tidak dapat dihapus. Silakan nonaktifkan karier atau keterampilannya.',
+      );
+    }
+
+    _penyimpanan.daftarPemetaan.removeAt(idx);
   }
 
   @override
@@ -179,6 +258,20 @@ class LayananAdminTiruan implements LayananAdmin {
     if (judul.trim().isEmpty || tautan.trim().isEmpty) {
       throw const LayananPengecualian(
         'Judul dan tautan sumber belajar wajib diisi.',
+      );
+    }
+    if (tingkatTarget < 1 || tingkatTarget > 4) {
+      throw const LayananPengecualian(
+        'Tingkat target sumber belajar harus antara 1 sampai 4.',
+      );
+    }
+    final uri = Uri.tryParse(tautan.trim());
+    final skemaValid = uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+    if (!skemaValid) {
+      throw const LayananPengecualian(
+        'Tautan harus berupa alamat http atau https yang valid.',
       );
     }
     if (id == null) {

@@ -95,6 +95,52 @@ class AkunProvider extends ChangeNotifier {
     }
   }
 
+  /// Memperbarui nama pengguna yang sedang masuk.
+  Future<bool> ubahNama(String namaBaru) async {
+    _sedangMemuat = true;
+    _pesanGalat = null;
+    notifyListeners();
+    try {
+      _penggunaAktif = await _layanan.akun.ubahNama(namaBaru);
+      return true;
+    } on LayananPengecualian catch (e) {
+      _pesanGalat = e.pesan;
+      return false;
+    } catch (e) {
+      _pesanGalat = 'Gagal mengubah nama: $e';
+      return false;
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
+    }
+  }
+
+  /// Mengganti kata sandi akun yang sedang masuk.
+  Future<bool> gantiKataSandi({
+    required String kataSandiLama,
+    required String kataSandiBaru,
+  }) async {
+    _sedangMemuat = true;
+    _pesanGalat = null;
+    notifyListeners();
+    try {
+      await _layanan.akun.gantiKataSandi(
+        kataSandiLama: kataSandiLama,
+        kataSandiBaru: kataSandiBaru,
+      );
+      return true;
+    } on LayananPengecualian catch (e) {
+      _pesanGalat = e.pesan;
+      return false;
+    } catch (e) {
+      _pesanGalat = 'Gagal mengganti kata sandi: $e';
+      return false;
+    } finally {
+      _sedangMemuat = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> keluar() async {
     await _layanan.akun.keluar();
     _penggunaAktif = null;

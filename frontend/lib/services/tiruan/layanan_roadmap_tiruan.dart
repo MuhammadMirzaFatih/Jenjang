@@ -30,7 +30,9 @@ class LayananRoadmapTiruan implements LayananRoadmap {
     );
 
     final pemetaan = _penyimpanan.daftarPemetaan
-        .where((p) => p.karierId == karier.id)
+        .where(
+          (p) => p.karierId == karier.id && (p.keterampilan?.aktif ?? true),
+        )
         .toList();
 
     final penilaianMap = _penyimpanan.penilaianPengguna[penggunaId] ?? {};
