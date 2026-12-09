@@ -371,4 +371,50 @@ void main() {
     expect(find.text('Pengujian kegunaan'), findsOneWidget);
     expect(find.text('Studi Kasus Uji Kegunaan'), findsOneWidget);
   });
+
+  testWidgets('Beranda menampilkan ringkasan, tugas minggu ini, dan grafik F4', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    SharedPreferences.setMockInitialValues({});
+    final penyediaLayanan = PenyediaLayanan.inisialisasiDariJson(isiJsonAwal);
+    final temaProvider = TemaProvider();
+    await temaProvider.muatPreferensi();
+
+    await tester.pumpWidget(
+      JenjangApp(
+        penyediaLayanan: penyediaLayanan,
+        temaProvider: temaProvider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Masuk sebagai Pengguna A.
+    await tester.tap(find.text('Pengguna A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.pumpAndSettle();
+
+    // Beranda awal: kesiapan 51% dan kedua grafik tampil.
+    expect(find.text('Kesiapan Karier'), findsOneWidget);
+    expect(find.text('51%'), findsOneWidget);
+    expect(find.text('Perbandingan Tingkat Keterampilan'), findsOneWidget);
+    expect(find.text('Riwayat Kesiapan dari Waktu ke Waktu'), findsOneWidget);
+
+    // Buat roadmap lalu kembali ke Beranda dan verifikasi tugas minggu ini + langkah berikutnya.
+    await tester.tap(find.text('Roadmap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat roadmap'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Beranda'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0%'), findsWidgets);
+    expect(find.text('0 dari 10 tugas selesai'), findsOneWidget);
+    expect(find.text('Langkah berikutnya'), findsOneWidget);
+    expect(find.text('Tugas Minggu Ini (Minggu 1)'), findsOneWidget);
+  });
 }

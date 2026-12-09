@@ -1,17 +1,19 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/analisis.dart';
+import '../models/riwayat_kesiapan.dart';
 import '../models/roadmap.dart';
 import '../services/contracts/layanan_pengecualian.dart';
 import '../services/penyedia_layanan.dart';
 
-/// Mengelola state analisis kesenjangan, roadmap mingguan aktif, dan arsip roadmap.
+/// Mengelola state analisis kesenjangan, roadmap mingguan aktif, arsip, dan riwayat kesiapan.
 class RoadmapProvider extends ChangeNotifier {
   final PenyediaLayanan _layanan;
 
   HasilAnalisisKesenjangan? _analisis;
   Roadmap? _roadmapAktif;
   List<Roadmap> _arsipRoadmap = [];
+  List<RiwayatKesiapan> _riwayatKesiapan = [];
   bool _sedangMemuat = false;
   bool _sedangMemproses = false;
   String? _pesanGalat;
@@ -21,6 +23,8 @@ class RoadmapProvider extends ChangeNotifier {
   HasilAnalisisKesenjangan? get analisis => _analisis;
   Roadmap? get roadmapAktif => _roadmapAktif;
   List<Roadmap> get arsipRoadmap => List.unmodifiable(_arsipRoadmap);
+  List<RiwayatKesiapan> get riwayatKesiapan =>
+      List.unmodifiable(_riwayatKesiapan);
   bool get sedangMemuat => _sedangMemuat;
   bool get sedangMemproses => _sedangMemproses;
   String? get pesanGalat => _pesanGalat;
@@ -44,7 +48,7 @@ class RoadmapProvider extends ChangeNotifier {
     }
   }
 
-  /// Memuat roadmap aktif, daftar arsip, dan analisis terkini.
+  /// Memuat roadmap aktif, daftar arsip, riwayat kesiapan, dan analisis terkini.
   Future<void> muatRoadmap() async {
     _sedangMemuat = true;
     _pesanGalat = null;
@@ -53,9 +57,11 @@ class RoadmapProvider extends ChangeNotifier {
       final hasil = await Future.wait([
         _layanan.roadmap.ambilRoadmapAktif(),
         _layanan.roadmap.ambilArsipRoadmap(),
+        _layanan.roadmap.ambilRiwayatKesiapan(),
       ]);
       _roadmapAktif = hasil[0] as Roadmap?;
       _arsipRoadmap = hasil[1] as List<Roadmap>;
+      _riwayatKesiapan = hasil[2] as List<RiwayatKesiapan>;
 
       try {
         _analisis = await _layanan.roadmap.ambilAnalisisKesenjangan();
@@ -127,6 +133,7 @@ class RoadmapProvider extends ChangeNotifier {
     try {
       _roadmapAktif = await _layanan.roadmap.tandaiTugasSelesai(tugasId, selesai);
       _analisis = await _layanan.roadmap.ambilAnalisisKesenjangan();
+      _riwayatKesiapan = await _layanan.roadmap.ambilRiwayatKesiapan();
       return true;
     } on LayananPengecualian catch (e) {
       _pesanGalat = e.pesan;
@@ -145,6 +152,7 @@ class RoadmapProvider extends ChangeNotifier {
     _analisis = null;
     _roadmapAktif = null;
     _arsipRoadmap = [];
+    _riwayatKesiapan = [];
     _pesanGalat = null;
     _sedangMemuat = false;
     _sedangMemproses = false;
