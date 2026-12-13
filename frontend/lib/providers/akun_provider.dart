@@ -4,7 +4,7 @@ import '../models/pengguna.dart';
 import '../services/contracts/layanan_pengecualian.dart';
 import '../services/penyedia_layanan.dart';
 
-/// Mengelola sesi akun aktif, masuk, daftar, keluar, dan status mode layanan.
+/// Mengelola sesi akun aktif, masuk, daftar, dan keluar.
 class AkunProvider extends ChangeNotifier {
   final PenyediaLayanan _layanan;
 
@@ -17,7 +17,6 @@ class AkunProvider extends ChangeNotifier {
   Pengguna? get penggunaAktif => _penggunaAktif;
   bool get apakahSudahMasuk => _penggunaAktif != null;
   bool get apakahAdmin => _penggunaAktif?.peran == PeranPengguna.admin;
-  bool get apakahModeTiruan => _layanan.apakahModeTiruan;
   bool get sedangMemuat => _sedangMemuat;
   String? get pesanGalat => _pesanGalat;
 

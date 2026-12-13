@@ -5,6 +5,10 @@ enum StatusRoadmap {
   aktif,
   arsip;
 
+  static StatusRoadmap dariString(String nilai) {
+    return nilai == 'arsip' ? StatusRoadmap.arsip : StatusRoadmap.aktif;
+  }
+
   String get label => this == StatusRoadmap.aktif ? 'Aktif' : 'Arsip';
 }
 
@@ -37,6 +41,31 @@ class TugasRoadmap {
     this.waktuSelesai,
     this.sumberBelajar = const [],
   });
+
+  factory TugasRoadmap.dariJson(Map<String, dynamic> json) {
+    final sumberRaw = json['sumber_belajar'] as List<dynamic>? ?? const [];
+    final waktuSelesaiRaw = json['waktu_selesai'] as String?;
+    return TugasRoadmap(
+      id: json['id'] as int,
+      roadmapId: json['roadmap_id'] as int,
+      keterampilanId: json['keterampilan_id'] as int,
+      namaKeterampilan: json['nama_keterampilan'] as String,
+      minggu: json['minggu'] as int,
+      urutan: json['urutan'] as int,
+      tingkatTarget: json['tingkat_target'] as int,
+      judul: json['judul'] as String,
+      estimasiJam: json['estimasi_jam'] as int,
+      selesai: json['selesai'] is int
+          ? (json['selesai'] as int) == 1
+          : (json['selesai'] as bool? ?? false),
+      waktuSelesai: waktuSelesaiRaw == null
+          ? null
+          : DateTime.tryParse(waktuSelesaiRaw),
+      sumberBelajar: sumberRaw
+          .map((e) => SumberBelajar.dariJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 
   TugasRoadmap salinDengan({
     bool? selesai,
@@ -83,6 +112,22 @@ class Roadmap {
     required this.tanggalMulai,
     required this.daftarTugas,
   });
+
+  factory Roadmap.dariJson(Map<String, dynamic> json) {
+    final tugasRaw = json['daftar_tugas'] as List<dynamic>? ?? const [];
+    return Roadmap(
+      id: json['id'] as int,
+      penggunaId: json['pengguna_id'] as int,
+      karierId: json['karier_id'] as int,
+      namaKarier: json['nama_karier'] as String,
+      status: StatusRoadmap.dariString(json['status'] as String),
+      waktuBelajarPerMinggu: json['waktu_belajar_per_minggu'] as int,
+      tanggalMulai: DateTime.parse(json['tanggal_mulai'] as String),
+      daftarTugas: tugasRaw
+          .map((e) => TugasRoadmap.dariJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 
   int get jumlahTugas => daftarTugas.length;
   int get tugasSelesai => daftarTugas.where((t) => t.selesai).length;

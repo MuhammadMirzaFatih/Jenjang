@@ -15,4 +15,15 @@ class RiwayatKesiapan {
     required this.kesiapanPersen,
     required this.waktuCatat,
   });
+
+  factory RiwayatKesiapan.dariJson(Map<String, dynamic> json) {
+    return RiwayatKesiapan(
+      id: json['id'] as int,
+      penggunaId: json['pengguna_id'] as int,
+      karierId: json['karier_id'] as int,
+      namaKarier: json['nama_karier'] as String,
+      kesiapanPersen: json['kesiapan_persen'] as int,
+      waktuCatat: DateTime.parse(json['waktu_catat'] as String),
+    );
+  }
 }

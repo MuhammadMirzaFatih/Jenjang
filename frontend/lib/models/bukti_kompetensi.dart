@@ -51,6 +51,22 @@ class BuktiKompetensi {
     required this.dibuatPada,
   });
 
+  factory BuktiKompetensi.dariJson(Map<String, dynamic> json) {
+    return BuktiKompetensi(
+      id: json['id'] as int,
+      penggunaId: json['pengguna_id'] as int,
+      tugasRoadmapId: json['tugas_roadmap_id'] as int,
+      keterampilanId: json['keterampilan_id'] as int,
+      namaKeterampilan: json['nama_keterampilan'] as String,
+      judulTugas: json['judul_tugas'] as String,
+      jenis: JenisBukti.dariString(json['jenis'] as String),
+      judul: json['judul'] as String,
+      tautan: json['tautan'] as String,
+      catatan: json['catatan'] as String? ?? '',
+      dibuatPada: DateTime.parse(json['dibuat_pada'] as String),
+    );
+  }
+
   BuktiKompetensi salinDengan({
     JenisBukti? jenis,
     String? judul,

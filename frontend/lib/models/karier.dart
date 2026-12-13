@@ -22,13 +22,18 @@ class KarierKeterampilan {
     Map<String, dynamic> json, {
     Keterampilan? keterampilan,
   }) {
+    final keterampilanJson = json['keterampilan'];
+    final keterampilanParsed = keterampilan ??
+        (keterampilanJson is Map<String, dynamic>
+            ? Keterampilan.dariJson(keterampilanJson)
+            : null);
     return KarierKeterampilan(
       id: json['id'] as int,
       karierId: json['karier_id'] as int,
       keterampilanId: json['keterampilan_id'] as int,
       tingkatDibutuhkan: json['tingkat_dibutuhkan'] as int,
       bobot: json['bobot'] as int,
-      keterampilan: keterampilan,
+      keterampilan: keterampilanParsed,
     );
   }
 }
@@ -52,12 +57,20 @@ class Karier {
   });
 
   factory Karier.dariJson(Map<String, dynamic> json) {
+    final rawDaftar = json['daftar_keterampilan'] as List<dynamic>? ?? const [];
+    final daftarKeterampilan = rawDaftar
+        .map((e) => KarierKeterampilan.dariJson(e as Map<String, dynamic>))
+        .toList();
     return Karier(
       id: json['id'] as int,
       nama: json['nama'] as String,
       deskripsi: json['deskripsi'] as String,
-      aktif: json['aktif'] as bool? ?? true,
-      jumlahKeterampilan: json['jumlah_keterampilan'] as int? ?? 0,
+      aktif: json['aktif'] is int
+          ? (json['aktif'] as int) == 1
+          : (json['aktif'] as bool? ?? true),
+      jumlahKeterampilan: json['jumlah_keterampilan'] as int? ??
+          daftarKeterampilan.length,
+      daftarKeterampilan: daftarKeterampilan,
     );
   }
 
@@ -93,4 +106,16 @@ class TargetKarierPengguna {
     this.karier,
     this.waktuBelajarPerMinggu,
   });
+
+  factory TargetKarierPengguna.dariJson(Map<String, dynamic> json) {
+    final karierJson = json['karier'];
+    return TargetKarierPengguna(
+      penggunaId: json['pengguna_id'] as int,
+      karierId: json['karier_id'] as int,
+      karier: karierJson is Map<String, dynamic>
+          ? Karier.dariJson(karierJson)
+          : null,
+      waktuBelajarPerMinggu: json['waktu_belajar_per_minggu'] as int?,
+    );
+  }
 }

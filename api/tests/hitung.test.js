@@ -12,13 +12,61 @@ const {
   hitungProgresRoadmap,
 } = require('../src/hitung');
 
-// Muat data awal Bagian 6 dari aset JSON agar uji unit konsisten dengan seed.
-const dataAwal = JSON.parse(
-  fs.readFileSync(
-    path.resolve(__dirname, '../../frontend/assets/data/data_awal.json'),
-    'utf8'
-  )
+// Muat data awal Bagian 6 langsung dari db/seed.sql agar konsisten setelah aset tiruan frontend dihapus.
+const isiSeedSql = fs.readFileSync(
+  path.resolve(__dirname, '../../db/seed.sql'),
+  'utf8'
 );
+
+function parseBlokSeed(namaTabel) {
+  const polaBlok = new RegExp(
+    `INSERT INTO ${namaTabel}[^;]*?VALUES\\s*([\\s\\S]*?);`,
+    'i'
+  );
+  const hasil = isiSeedSql.match(polaBlok);
+  if (!hasil) {
+    throw new Error(`Blok seed untuk tabel ${namaTabel} tidak ditemukan.`);
+  }
+  return hasil[1];
+}
+
+const dataAwal = (() => {
+  const keterampilan = [];
+  const polaKeterampilan =
+    /\((\d+),\s*'([^']*)',\s*'([^']*)',\s*(\d+),\s*\d+\)/g;
+  for (const m of parseBlokSeed('keterampilan').matchAll(polaKeterampilan)) {
+    keterampilan.push({
+      id: Number(m[1]),
+      nama: m[2],
+      kategori: m[3],
+      jam_per_tingkat: Number(m[4]),
+    });
+  }
+
+  const karier = [];
+  const polaKarier = /\((\d+),\s*'([^']*)',\s*'([^']*)',\s*\d+\)/g;
+  for (const m of parseBlokSeed('karier').matchAll(polaKarier)) {
+    karier.push({
+      id: Number(m[1]),
+      nama: m[2],
+      deskripsi: m[3],
+    });
+  }
+
+  const karier_keterampilan = [];
+  const polaPemetaan = /\((\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)/g;
+  for (const m of parseBlokSeed('karier_keterampilan').matchAll(polaPemetaan)) {
+    karier_keterampilan.push({
+      id: Number(m[1]),
+      karier_id: Number(m[2]),
+      keterampilan_id: Number(m[3]),
+      tingkat_dibutuhkan: Number(m[4]),
+      bobot: Number(m[5]),
+    });
+  }
+
+  return { keterampilan, karier, karier_keterampilan };
+})();
 
 function ambilPemetaanKarier(karierId) {
   const petaKeterampilan = new Map(

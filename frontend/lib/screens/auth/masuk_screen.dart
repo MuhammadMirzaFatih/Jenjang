@@ -199,50 +199,48 @@ class _MasukScreenState extends State<MasukScreen> {
                               },
                         child: const Text('Belum punya akun? Daftar di sini'),
                       ),
-                      if (akunProvider.apakahModeTiruan) ...[
-                        const Divider(height: 28),
-                        Text(
-                          'Akun awal (mode data tiruan):',
-                          style: tema.textTheme.labelMedium?.copyWith(
-                            color: skema.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
+                      const Divider(height: 28),
+                      Text(
+                        'Akun contoh awal:',
+                        style: tema.textTheme.labelMedium?.copyWith(
+                          color: skema.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ActionChip(
+                            avatar: const Icon(Icons.person_outline, size: 16),
+                            label: const Text('Pengguna A'),
+                            onPressed: () => _isiAkunContoh(
+                              'pengguna@jenjang.test',
+                              'Pengguna12345',
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            ActionChip(
-                              avatar: const Icon(Icons.person_outline, size: 16),
-                              label: const Text('Pengguna A'),
-                              onPressed: () => _isiAkunContoh(
-                                'pengguna@jenjang.test',
-                                'Pengguna12345',
-                              ),
+                          ActionChip(
+                            avatar: const Icon(Icons.person_add_alt, size: 16),
+                            label: const Text('Pengguna B'),
+                            onPressed: () => _isiAkunContoh(
+                              'baru@jenjang.test',
+                              'Pengguna12345',
                             ),
-                            ActionChip(
-                              avatar: const Icon(Icons.person_add_alt, size: 16),
-                              label: const Text('Pengguna B'),
-                              onPressed: () => _isiAkunContoh(
-                                'baru@jenjang.test',
-                                'Pengguna12345',
-                              ),
+                          ),
+                          ActionChip(
+                            avatar: const Icon(
+                              Icons.admin_panel_settings_outlined,
+                              size: 16,
                             ),
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.admin_panel_settings_outlined,
-                                size: 16,
-                              ),
-                              label: const Text('Admin'),
-                              onPressed: () => _isiAkunContoh(
-                                'admin@jenjang.test',
-                                'Admin12345',
-                              ),
+                            label: const Text('Admin'),
+                            onPressed: () => _isiAkunContoh(
+                              'admin@jenjang.test',
+                              'Admin12345',
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

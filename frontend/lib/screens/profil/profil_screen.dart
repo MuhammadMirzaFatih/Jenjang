@@ -14,7 +14,6 @@ import '../../widgets/kotak_pesan.dart';
 import '../../widgets/penanda_status.dart';
 
 /// Halaman profil, pengaturan mode gelap, ubah nama, ganti kata sandi, dan keluar (Fitur 10 PRD).
-/// Menampilkan label kecil "Mode data tiruan" selama Lapisan 1.
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
 
@@ -118,12 +117,6 @@ class ProfilScreen extends StatelessWidget {
                                 : Icons.badge_outlined,
                             warna: skema.primary,
                           ),
-                          if (akunProvider.apakahModeTiruan)
-                            PenandaStatus(
-                              teks: 'Mode data tiruan',
-                              ikon: Icons.science_outlined,
-                              warna: skema.secondary,
-                            ),
                         ],
                       ),
                     ],
